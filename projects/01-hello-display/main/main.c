@@ -44,13 +44,14 @@ void app_main(void) {
 
     if (has_gfx) {
         rbgfx_fill(&gfx, RBGFX_BLACK);
-        rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 44, 6, RBGFX_RGB(18, 48, 82));
-        rbgfx_text_scaled(&gfx, 18, 16, "Hello ROBOTOS!", RBGFX_CYAN, RBGFX_RGB(18, 48, 82), 2);
+        rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 36, 6, RBGFX_RGB(28, 56, 94));
+        rbgfx_text_scaled(&gfx, 18, 16, "Hello ROBOTOS!", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
 
-        rbgfx_text_fmt(&gfx, 12, 68, RBGFX_WHITE, RBGFX_BLACK, "Board   : %s", board);
-        rbgfx_text_fmt(&gfx, 12, 88, RBGFX_WHITE, RBGFX_BLACK, "Firmware: %s", fw_ver);
-        rbgfx_text_fmt(&gfx, 12, 108, RBGFX_WHITE, RBGFX_BLACK, "AI SDK  : %s", ai_ver);
-        rbgfx_text_fmt(&gfx, 12, 128, RBGFX_YELLOW, RBGFX_BLACK,
+        rbgfx_fill_round_rect(&gfx, 8, 52, disp->res.width - 16, 96, 8, RBGFX_RGB(24, 28, 36));
+        rbgfx_text_fmt(&gfx, 18, 62, RBGFX_CYAN, RBGFX_RGB(24, 28, 36), "Board   : %s", board);
+        rbgfx_text_fmt(&gfx, 18, 82, RBGFX_WHITE, RBGFX_RGB(24, 28, 36), "Firmware: %s", fw_ver);
+        rbgfx_text_fmt(&gfx, 18, 102, RBGFX_WHITE, RBGFX_RGB(24, 28, 36), "AI SDK  : %s", ai_ver);
+        rbgfx_text_fmt(&gfx, 18, 122, RBGFX_YELLOW, RBGFX_RGB(24, 28, 36),
                        "Caps    : %s%s%s%s",
                        (caps & BOARD_CAP_IMU) ? "IMU " : "",
                        (caps & BOARD_CAP_MIC) ? "MIC " : "",
@@ -63,16 +64,19 @@ void app_main(void) {
 
     uint32_t tick = 0;
     while (1) {
+        uint8_t phase = (uint8_t)(tick % 3u);
         if (caps & BOARD_CAP_LED) {
-            uint8_t phase = (uint8_t)(tick % 3u);
             bsp_led_rgb(phase == 0 ? 32 : 0, phase == 1 ? 32 : 0, phase == 2 ? 32 : 0);
         }
         if (has_gfx) {
-            rbgfx_fill_rect(&gfx, 12, 168, 296, 40, RBGFX_BLACK);
-            rbgfx_text_fmt(&gfx, 12, 168, RBGFX_GREEN, RBGFX_BLACK,
+            uint16_t led_col = (phase == 0) ? RBGFX_RED : ((phase == 1) ? RBGFX_GREEN : RBGFX_BLUE);
+            rbgfx_fill_round_rect(&gfx, 8, 156, disp->res.width - 16, 72, 8, RBGFX_RGB(20, 32, 46));
+            rbgfx_text_fmt(&gfx, 18, 168, RBGFX_GREEN, RBGFX_RGB(20, 32, 46),
                            "Uptime  : %lu s", (unsigned long)tick);
-            rbgfx_text_fmt(&gfx, 12, 188, RBGFX_GRAY, RBGFX_BLACK,
-                           "Heap    : %lu bytes", bsp_free_heap());
+            rbgfx_text_fmt(&gfx, 18, 188, RBGFX_WHITE, RBGFX_RGB(20, 32, 46),
+                           "Heap    : %lu KB", bsp_free_heap() / 1024ul);
+            rbgfx_text(&gfx, 18, 208, "Heartbeat LED:", RBGFX_GRAY, RBGFX_RGB(20, 32, 46));
+            rbgfx_fill_circle(&gfx, 146, 212, 6, led_col);
             bsp_display_lock();
             rbgfx_flush(&gfx);
             bsp_display_unlock();
