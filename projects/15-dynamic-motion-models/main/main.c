@@ -106,6 +106,14 @@ static void build_package(int idx, rb_ai_model_package_t *out) {
     }
 }
 
+static rb_style_t style_for_class(const char *id) {
+    if (!id || strcmp(id, "idle") == 0) return RB_STYLE_SECONDARY;
+    if (strcmp(id, "shake") == 0)        return RB_STYLE_DANGER;
+    if (strcmp(id, "circle") == 0 || strcmp(id, "rotate") == 0) return RB_STYLE_INFO;
+    if (strcmp(id, "lift") == 0 || strcmp(id, "walk") == 0)     return RB_STYLE_SUCCESS;
+    return RB_STYLE_WARNING;
+}
+
 static void on_ev(const rb_ai_event_t *ev, void *user) {
     (void)user;
     g_last_ev = *ev;
@@ -248,6 +256,7 @@ void app_main(void) {
         }
         if ((tick % 10u) == 0u && g_has_ev) {
             rb_ai_event_t ev = g_last_ev;
+            rb_label_set_style(&g_result_lbl, style_for_class(ev.class_id));
             rb_label_printf(&g_result_lbl, "Gen%lu: %s (%.0f%%) %luus",
                             (unsigned long)ev.generation, ev.class_name,
                             (double)(ev.score * 100.0f), (unsigned long)ev.infer_us);
