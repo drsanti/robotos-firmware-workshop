@@ -146,16 +146,35 @@ void app_main(void) {
         if (rb_ai_service_create(&cfg, &g_svc) != ESP_OK ||
             rb_ai_action_router_create(rb_ai_service_get_ai(g_svc), &g_router) != ESP_OK) return;
 
-        rb_ai_action_binding_t bindings[] = {
-            { .class_id_or_name = "red",   .kind = RB_AI_ACTION_SET_RGB, .trigger_kind = RB_AI_EVENT_RECOGNITION, .rgb = {128, 0, 0},   .fn = on_ctrl_action },
-            { .class_id_or_name = "green", .kind = RB_AI_ACTION_SET_RGB, .trigger_kind = RB_AI_EVENT_RECOGNITION, .rgb = {0, 128, 0},   .fn = on_ctrl_action },
-            { .class_id_or_name = "blue",  .kind = RB_AI_ACTION_SET_RGB, .trigger_kind = RB_AI_EVENT_RECOGNITION, .rgb = {0, 0, 128},   .fn = on_ctrl_action },
-            { .class_id_or_name = "off",   .kind = RB_AI_ACTION_SET_RGB, .trigger_kind = RB_AI_EVENT_RECOGNITION, .rgb = {0, 0, 0},     .fn = on_ctrl_action },
-            { .class_id_or_name = "start", .kind = RB_AI_ACTION_SET_RGB, .trigger_kind = RB_AI_EVENT_RECOGNITION, .rgb = {0, 128, 0},   .fn = on_ctrl_action },
-            { .class_id_or_name = "stop",  .kind = RB_AI_ACTION_SET_RGB, .trigger_kind = RB_AI_EVENT_RECOGNITION, .rgb = {128, 0, 0},   .fn = on_ctrl_action },
-            { .class_id_or_name = "next",  .kind = RB_AI_ACTION_SET_RGB, .trigger_kind = RB_AI_EVENT_RECOGNITION, .rgb = {0, 0, 128},   .fn = on_ctrl_action },
-        };
-        (void)rb_ai_action_router_set_bindings(g_router, bindings, 7, NULL);
+        rb_ai_model_package_t kws_pkg = {0};
+        (void)rb_ai_get_active_package(rb_ai_service_get_ai(g_svc), &kws_pkg);
+        rb_ai_action_binding_t bindings[RB_AI_MAX_ACTION_BINDINGS] = {0};
+        size_t nb = 0;
+        static const uint8_t k_rgb[4][3] = { {128, 0, 0}, {0, 128, 0}, {0, 0, 128}, {128, 96, 0} };
+        for (uint8_t i = 0; i < kws_pkg.class_count && nb < RB_AI_MAX_ACTION_BINDINGS; i++) {
+            const rb_ai_class_spec_t *cs = &kws_pkg.classes[i];
+            printf("KWS_CLASS[%u] id='%s' name='%s' role=%d\n",
+                   (unsigned)i, cs->class_id, cs->name, (int)cs->role);
+            if (cs->role != RB_AI_ROLE_COMMAND) continue;
+            rb_ai_action_binding_t *b = &bindings[nb++];
+            snprintf(b->class_id_or_name, sizeof(b->class_id_or_name), "%s", cs->class_id);
+            b->kind = RB_AI_ACTION_SET_RGB;
+            b->trigger_kind = RB_AI_EVENT_RECOGNITION;
+            b->fn = on_ctrl_action;
+            if (strstr(cs->class_id, "red") || strstr(cs->class_id, "stop") || strstr(cs->name, "แดง")) {
+                b->rgb[0] = 128;
+            } else if (strstr(cs->class_id, "green") || strstr(cs->class_id, "start") || strstr(cs->name, "เขียว")) {
+                b->rgb[1] = 128;
+            } else if (strstr(cs->class_id, "blue") || strstr(cs->class_id, "next") || strstr(cs->name, "ฟ้า") || strstr(cs->name, "น้ำเงิน")) {
+                b->rgb[2] = 128;
+            } else if (strstr(cs->class_id, "off") == NULL) {
+                memcpy(b->rgb, k_rgb[i & 3u], 3);
+            }
+        }
+        size_t active_cnt = 0;
+        (void)rb_ai_action_router_set_bindings(g_router, bindings, nb, &active_cnt);
+        printf("SMART_CTRL KWS model=%s bindings=%u active=%u\n",
+               kws_pkg.model_id, (unsigned)nb, (unsigned)active_cnt);
         if (rb_ai_service_start(g_svc) != ESP_OK) return;
     }
 
