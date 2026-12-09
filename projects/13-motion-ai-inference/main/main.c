@@ -129,7 +129,15 @@ void app_main(void) {
                     }
                 }
             } else {
-                rbgfx_text(&gfx, 12, 60, "Collecting 100-sample IMU window...", RBGFX_YELLOW, RBGFX_BLACK);
+                rbgfx_text(&gfx, 12, 52, "Collecting 100-sample IMU window...", RBGFX_YELLOW, RBGFX_BLACK);
+                for (uint8_t i = 0; i < g_active_pkg.class_count && i < 4; i++) {
+                    int y = 100 + i * 32;
+                    const char *lbl = g_active_pkg.classes[i].display_label[0]
+                                          ? g_active_pkg.classes[i].display_label
+                                          : g_active_pkg.classes[i].name;
+                    rbgfx_text_fmt(&gfx, 12, y, RBGFX_GRAY, RBGFX_BLACK, "%-8.8s   0%%", lbl);
+                    rbgfx_fill_rect(&gfx, 122, y + 2, 180, 14, RBGFX_RGB(60, 64, 72));
+                }
             }
             bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
         }

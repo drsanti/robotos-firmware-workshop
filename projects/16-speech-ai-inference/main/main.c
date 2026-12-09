@@ -106,7 +106,13 @@ void app_main(void) {
                     }
                 }
             } else {
-                rbgfx_text(&gfx, 12, 60, "Listening on microphone (16 kHz)...", RBGFX_YELLOW, RBGFX_BLACK);
+                rbgfx_text(&gfx, 12, 48, "Listening on microphone (16 kHz)...", RBGFX_YELLOW, RBGFX_BLACK);
+                for (uint8_t i = 0; i < pkg.class_count && i < 4; i++) {
+                    int y = 74 + i * 26;
+                    rbgfx_text_fmt(&gfx, 12, y, RBGFX_GRAY, RBGFX_BLACK, "%-9s   0%%",
+                                   pkg.classes[i].name);
+                    rbgfx_fill_rect(&gfx, 130, y + 2, 170, 12, RBGFX_RGB(60, 64, 72));
+                }
             }
 
             /* VU Meter bar at bottom */
