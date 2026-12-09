@@ -17,13 +17,14 @@
 #include "robotos_ai_actions.h"
 #include "robotos_ai_service.h"
 #include "robotos_sdk.h"
-#include "imu_demo_models.h"
+#include "trained_imu_model.h"
 #include "rb_button.h"
 #include "rb_label.h"
 #include "rb_screen.h"
 
 static rb_ai_service_t       *g_svc = NULL;
 static rb_ai_action_router_t *g_router = NULL;
+static rb_ai_model_package_t  g_imu_pkg;
 static volatile int           g_armed = 1;
 static volatile uint32_t      g_triggers = 0;
 static char                   g_last_act[48] = "idle";
@@ -91,33 +92,39 @@ void app_main(void) {
     rb_screen_reflow(&scr);
 
     if (use_imu) {
-        rb_ai_model_package_t pkg = {
-            .struct_size = sizeof(pkg), .format_version = 1,
-            .model_id = "ctrl-imu-3c", .model_version = "1.0.0",
+        g_imu_pkg = (rb_ai_model_package_t){
+            .struct_size = sizeof(g_imu_pkg), .format_version = 1,
+            .model_id = "ctrl-imu-4c", .model_version = "1.0.0",
             .verify_digest = true, .modality = RB_AI_MODALITY_IMU,
             .feature_profile = RB_IMU_FEATURES_ID,
-            .model_bytes = k_imu_model_3c_tflite, .model_size = sizeof(k_imu_model_3c_tflite),
-            .arena_required_bytes = 24u * 1024u,
+            .model_bytes = k_trained_imu_4c_tflite, .model_size = sizeof(k_trained_imu_4c_tflite),
+            .arena_required_bytes = 64u * 1024u,
             .sample_rate_hz = 50, .window_samples = 100, .hop_ms = 200,
-            .smoothing_window = 1, .default_threshold = 0.55f, .class_count = 3,
+            .smoothing_window = 1, .default_threshold = 0.55f, .class_count = 4,
             .classes = {
                 { .tensor_index = 0, .class_id = "idle",   .name = "idle",   .role = RB_AI_ROLE_BACKGROUND, .policy = RB_AI_POLICY_RESULT_ONLY },
-                { .tensor_index = 1, .class_id = "rotate", .name = "rotate", .role = RB_AI_ROLE_ACTIVITY,   .policy = RB_AI_POLICY_STATE_TRANSITION, .threshold = 0.55f, .cooldown_ms = 400 },
-                { .tensor_index = 2, .class_id = "shake",  .name = "shake",  .role = RB_AI_ROLE_ACTIVITY,   .policy = RB_AI_POLICY_STATE_TRANSITION, .threshold = 0.55f, .cooldown_ms = 400 },
+                { .tensor_index = 1, .class_id = "shake",  .name = "shake",  .role = RB_AI_ROLE_COMMAND,    .policy = RB_AI_POLICY_ONE_SHOT, .threshold = 0.55f, .cooldown_ms = 400 },
+                { .tensor_index = 2, .class_id = "circle", .name = "circle", .role = RB_AI_ROLE_COMMAND,    .policy = RB_AI_POLICY_ONE_SHOT, .threshold = 0.55f, .cooldown_ms = 400 },
+                { .tensor_index = 3, .class_id = "lift",   .name = "lift",   .role = RB_AI_ROLE_COMMAND,    .policy = RB_AI_POLICY_ONE_SHOT, .threshold = 0.55f, .cooldown_ms = 400 },
             },
         };
-        memcpy(pkg.digest_sha256, k_imu_model_3c_sha256, RB_AI_SHA256_BYTES);
+        memcpy(g_imu_pkg.digest_sha256, k_trained_imu_4c_sha256, RB_AI_SHA256_BYTES);
 
-        rb_ai_service_config_t cfg = { .struct_size = sizeof(cfg), .modality = RB_AI_MODALITY_IMU, .arena_bytes = 24u * 1024u };
+        rb_ai_service_config_t cfg = {
+            .struct_size = sizeof(cfg), .modality = RB_AI_MODALITY_IMU, .arena_bytes = 64u * 1024u,
+            .auto_fallback_embedded = true, .fallback_pkg = &g_imu_pkg,
+        };
         if (rb_ai_service_create(&cfg, &g_svc) != ESP_OK ||
-            rb_ai_service_load_embedded(g_svc, &pkg) != ESP_OK ||
+            rb_ai_service_load_partition(g_svc, "tflm_models") != ESP_OK ||
             rb_ai_action_router_create(rb_ai_service_get_ai(g_svc), &g_router) != ESP_OK) return;
 
         rb_ai_action_binding_t bindings[] = {
-            { .class_id_or_name = "rotate", .kind = RB_AI_ACTION_CALLBACK, .trigger_kind = RB_AI_EVENT_ENTER, .fn = on_ctrl_action },
-            { .class_id_or_name = "shake",  .kind = RB_AI_ACTION_CALLBACK, .trigger_kind = RB_AI_EVENT_ENTER, .fn = on_ctrl_action },
+            { .class_id_or_name = "shake",  .kind = RB_AI_ACTION_CALLBACK, .trigger_kind = RB_AI_EVENT_RECOGNITION, .fn = on_ctrl_action },
+            { .class_id_or_name = "circle", .kind = RB_AI_ACTION_CALLBACK, .trigger_kind = RB_AI_EVENT_RECOGNITION, .fn = on_ctrl_action },
+            { .class_id_or_name = "lift",   .kind = RB_AI_ACTION_CALLBACK, .trigger_kind = RB_AI_EVENT_RECOGNITION, .fn = on_ctrl_action },
+            { .class_id_or_name = "rotate", .kind = RB_AI_ACTION_CALLBACK, .trigger_kind = RB_AI_EVENT_RECOGNITION, .fn = on_ctrl_action },
         };
-        (void)rb_ai_action_router_set_bindings(g_router, bindings, 2, NULL);
+        (void)rb_ai_action_router_set_bindings(g_router, bindings, 4, NULL);
         if (rb_ai_service_start(g_svc) != ESP_OK) return;
     } else if (use_mic) {
         rb_ai_service_config_t cfg = { .struct_size = sizeof(cfg), .modality = RB_AI_MODALITY_KWS, .mic_gain_pct = 75 };

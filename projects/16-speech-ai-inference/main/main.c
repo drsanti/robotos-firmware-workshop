@@ -65,11 +65,16 @@ void app_main(void) {
     printf("16-speech-ai-inference started (classes=%u model=%s)\n",
            (unsigned)pkg.class_count, pkg.model_id);
 
+    if (has_gfx) {
+        rbgfx_fill(&gfx, RBGFX_BLACK);
+        rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
+        rbgfx_text_scaled(&gfx, 14, 15, "16 Speech AI", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+        bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
+    }
+
     while (1) {
         if (has_gfx) {
-            rbgfx_fill(&gfx, RBGFX_BLACK);
-            rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
-            rbgfx_text_scaled(&gfx, 14, 15, "16 Speech AI", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+            rbgfx_fill_rect(&gfx, 0, 44, disp->res.width, disp->res.height - 44, RBGFX_BLACK);
             if (g_has_ev) {
                 rb_ai_event_t ev = g_last_ev;
                 rbgfx_text_fmt(&gfx, 12, 48, RBGFX_CYAN, RBGFX_BLACK,
