@@ -24,6 +24,8 @@
 static rb_ai_service_t *g_svc = NULL;
 static rb_ai_event_t    g_last_ev;
 static volatile int     g_has_ev = 0;
+static rb_ai_model_package_t g_fallback_pkg;
+static rb_ai_model_package_t g_active_pkg;
 
 static void on_motion_result(const rb_ai_event_t *ev, void *user) {
     (void)user;
@@ -52,8 +54,8 @@ void app_main(void) {
         return;
     }
 
-    rb_ai_model_package_t fallback_pkg = {
-        .struct_size = sizeof(fallback_pkg), .format_version = 1,
+    g_fallback_pkg = (rb_ai_model_package_t){
+        .struct_size = sizeof(g_fallback_pkg), .format_version = 1,
         .model_id = "imu-demo-3c", .model_version = "1.0.0",
         .verify_digest = true, .modality = RB_AI_MODALITY_IMU,
         .feature_profile = RB_IMU_FEATURES_ID,
@@ -70,14 +72,14 @@ void app_main(void) {
               .role = RB_AI_ROLE_ACTIVITY,   .policy = RB_AI_POLICY_STATE_TRANSITION, .threshold = 0.55f, .cooldown_ms = 300 },
         },
     };
-    memcpy(fallback_pkg.digest_sha256, k_imu_model_3c_sha256, RB_AI_SHA256_BYTES);
+    memcpy(g_fallback_pkg.digest_sha256, k_imu_model_3c_sha256, RB_AI_SHA256_BYTES);
 
     rb_ai_service_config_t cfg = {
         .struct_size = sizeof(cfg),
         .modality = RB_AI_MODALITY_IMU,
         .arena_bytes = 64u * 1024u,
         .auto_fallback_embedded = true,
-        .fallback_pkg = &fallback_pkg,
+        .fallback_pkg = &g_fallback_pkg,
     };
     rb_ai_sub_t *sub = NULL;
     if (rb_ai_service_create(&cfg, &g_svc) != ESP_OK ||
@@ -88,16 +90,20 @@ void app_main(void) {
         return;
     }
 
-    rb_ai_model_package_t active_pkg = {0};
-    (void)rb_ai_get_active_package(rb_ai_service_get_ai(g_svc), &active_pkg);
+    (void)rb_ai_get_active_package(rb_ai_service_get_ai(g_svc), &g_active_pkg);
     printf("13-motion-ai-inference started (board=%s model=%s classes=%u)\n",
-           bsp_hw_model(), active_pkg.model_id, (unsigned)active_pkg.class_count);
+           bsp_hw_model(), g_active_pkg.model_id, (unsigned)g_active_pkg.class_count);
+
+    if (has_gfx) {
+        rbgfx_fill(&gfx, RBGFX_BLACK);
+        rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
+        rbgfx_text_scaled(&gfx, 14, 15, "13 Motion AI", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+        bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
+    }
 
     while (1) {
         if (has_gfx) {
-            rbgfx_fill(&gfx, RBGFX_BLACK);
-            rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
-            rbgfx_text_scaled(&gfx, 14, 15, "13 Motion AI", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+            rbgfx_fill_rect(&gfx, 0, 48, disp->res.width, disp->res.height - 48, RBGFX_BLACK);
             if (g_has_ev) {
                 rb_ai_event_t ev = g_last_ev;
                 rbgfx_text_fmt(&gfx, 12, 52, RBGFX_CYAN, RBGFX_BLACK,
@@ -108,9 +114,9 @@ void app_main(void) {
                 for (uint8_t i = 0; i < ev.class_count && i < 4; i++) {
                     int y = 100 + i * 32;
                     uint16_t bar_w = (uint16_t)(ev.scores[i] * 180.0f);
-                    const char *lbl = active_pkg.classes[i].display_label[0]
-                                          ? active_pkg.classes[i].display_label
-                                          : active_pkg.classes[i].name;
+                    const char *lbl = g_active_pkg.classes[i].display_label[0]
+                                          ? g_active_pkg.classes[i].display_label
+                                          : g_active_pkg.classes[i].name;
                     rbgfx_text_fmt(&gfx, 12, y, RBGFX_WHITE, RBGFX_BLACK, "%-8.8s %3.0f%%",
                                    lbl, (double)(ev.scores[i] * 100.0f));
                     rbgfx_fill_rect(&gfx, 122, y + 2, 180, 14, RBGFX_RGB(40, 44, 52));
