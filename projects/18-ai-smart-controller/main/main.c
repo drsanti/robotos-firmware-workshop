@@ -28,13 +28,23 @@ static rb_ai_model_package_t  g_imu_pkg;
 static volatile int           g_armed = 1;
 static volatile uint32_t      g_triggers = 0;
 static char                   g_last_act[48] = "idle";
+static volatile rb_style_t    g_act_style = RB_STYLE_SECONDARY;
 static rb_label_t             g_state_lbl, g_act_lbl;
 static rb_button_t            g_arm_btn;
+
+static rb_style_t style_for_action(const char *id) {
+    if (!id || strcmp(id, "idle") == 0 || strcmp(id, "off") == 0) return RB_STYLE_SECONDARY;
+    if (strcmp(id, "shake") == 0 || strcmp(id, "red") == 0 || strcmp(id, "stop") == 0) return RB_STYLE_DANGER;
+    if (strcmp(id, "circle") == 0 || strcmp(id, "blue") == 0 || strcmp(id, "next") == 0) return RB_STYLE_INFO;
+    if (strcmp(id, "lift") == 0 || strcmp(id, "green") == 0 || strcmp(id, "start") == 0) return RB_STYLE_SUCCESS;
+    return RB_STYLE_WARNING;
+}
 
 static void on_ctrl_action(const rb_ai_event_t *ev, const rb_ai_action_binding_t *binding, void *user) {
     (void)binding; (void)user;
     if (!g_armed) return;
     g_triggers++;
+    g_act_style = style_for_action(ev->class_id);
     snprintf(g_last_act, sizeof(g_last_act), "%.16s (%d%%)",
              ev->class_name, (int)(ev->score * 100.0f));
     printf("SMART_CTRL trigger=%s score=%.3f total=%lu\n",
@@ -79,9 +89,14 @@ void app_main(void) {
     rb_layout_add(&root, &title.base);
 
     rb_label_init(&g_state_lbl);
+    rb_label_set_align(&g_state_lbl, RB_LABEL_ALIGN_CENTER);
+    rb_label_set_style(&g_state_lbl, RB_STYLE_SUCCESS);
     rb_layout_add(&root, &g_state_lbl.base);
 
     rb_label_init(&g_act_lbl);
+    rb_label_set_scale(&g_act_lbl, 2);
+    rb_label_set_align(&g_act_lbl, RB_LABEL_ALIGN_CENTER);
+    rb_label_set_style(&g_act_lbl, RB_STYLE_SECONDARY);
     rb_layout_add(&root, &g_act_lbl.base);
 
     rb_button_init(&g_arm_btn);
@@ -149,10 +164,11 @@ void app_main(void) {
         bsp_touch_sample_t smp = {0};
         if (bsp_touch_read(&smp) == 0) (void)rb_button_feed_touch(&g_arm_btn, &smp);
         if ((tick % 10u) == 0u) {
-            rb_label_printf(&g_state_lbl, "Board:%s Mode:%s State:%s",
-                            bsp_hw_model(), use_imu ? "IMU" : (use_mic ? "MIC" : "NONE"),
-                            g_armed ? "ARMED" : "DISARMED");
-            rb_label_printf(&g_act_lbl, "Last:%s  Triggers:%lu", g_last_act, (unsigned long)g_triggers);
+            rb_label_set_style(&g_state_lbl, g_armed ? RB_STYLE_SUCCESS : RB_STYLE_DANGER);
+            rb_label_printf(&g_state_lbl, "%s (%s)  Triggers:%lu",
+                            bsp_hw_model(), g_armed ? "ARMED" : "DISARMED", (unsigned long)g_triggers);
+            rb_label_set_style(&g_act_lbl, g_act_style);
+            rb_label_printf(&g_act_lbl, "%s", g_last_act);
             rb_display_flush(&disp);
         }
         tick++;

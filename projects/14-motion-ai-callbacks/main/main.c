@@ -28,6 +28,7 @@ static rb_ai_model_package_t g_pkg;
 static volatile uint8_t  g_page = 0;
 static volatile uint32_t g_shake_hits = 0;
 static volatile uint32_t g_rotate_hits = 0;
+static volatile uint32_t g_lift_hits = 0;
 static volatile uint8_t  g_beep_req = 0;
 static volatile uint32_t g_last_inf_us = 0;
 
@@ -35,6 +36,7 @@ static void on_shake(const rb_ai_event_t *ev, void *user) {
     (void)user;
     if (ev->kind == RB_AI_EVENT_RECOGNITION || ev->kind == RB_AI_EVENT_ENTER) {
         g_shake_hits++;
+        g_page = 0;
         g_beep_req = 1;
         g_last_inf_us = ev->infer_us;
         printf("CB_SHAKE kind=%d score=%.3f count=%lu\n",
@@ -46,10 +48,21 @@ static void on_rotate(const rb_ai_event_t *ev, void *user) {
     (void)user;
     if (ev->kind == RB_AI_EVENT_ENTER || ev->kind == RB_AI_EVENT_RECOGNITION) {
         g_rotate_hits++;
-        g_page = (uint8_t)((g_page + 1u) % 3u);
+        g_page = 1;
         g_last_inf_us = ev->infer_us;
-        printf("CB_ROTATE kind=%d page=%u count=%lu\n",
+        printf("CB_CIRCLE kind=%d page=%u count=%lu\n",
                (int)ev->kind, (unsigned)g_page, (unsigned long)g_rotate_hits);
+    }
+}
+
+static void on_lift(const rb_ai_event_t *ev, void *user) {
+    (void)user;
+    if (ev->kind == RB_AI_EVENT_ENTER || ev->kind == RB_AI_EVENT_RECOGNITION) {
+        g_lift_hits++;
+        g_page = 2;
+        g_beep_req = 1;
+        g_last_inf_us = ev->infer_us;
+        printf("CB_LIFT kind=%d count=%lu\n", (int)ev->kind, (unsigned long)g_lift_hits);
     }
 }
 
@@ -110,9 +123,13 @@ void app_main(void) {
     rb_layout_add(&root, &title.base);
 
     rb_label_init(&info);
+    rb_label_set_align(&info, RB_LABEL_ALIGN_CENTER);
     rb_layout_add(&root, &info.base);
 
     rb_label_init(&detail);
+    rb_label_set_scale(&detail, 2);
+    rb_label_set_align(&detail, RB_LABEL_ALIGN_CENTER);
+    rb_label_set_style(&detail, RB_STYLE_SECONDARY);
     rb_layout_add(&root, &detail.base);
 
     rb_button_init(&rearm_btn);
@@ -154,7 +171,7 @@ void app_main(void) {
         .auto_fallback_embedded = true,
         .fallback_pkg = &g_pkg,
     };
-    rb_ai_sub_t *sub_s = NULL, *sub_r = NULL;
+    rb_ai_sub_t *sub_s = NULL, *sub_r = NULL, *sub_l = NULL;
     if (rb_ai_service_create(&cfg, &g_svc) != ESP_OK ||
         rb_ai_service_load_partition(g_svc, "tflm_models") != ESP_OK) {
         printf("Motion callback init failed.\n");
@@ -163,6 +180,7 @@ void app_main(void) {
     rb_ai_t *ai = rb_ai_service_get_ai(g_svc);
     (void)rb_ai_on_class_id(ai, "shake", on_shake, NULL, &sub_s);
     (void)rb_ai_on_class_id(ai, "circle", on_rotate, NULL, &sub_r);
+    (void)rb_ai_on_class_id(ai, "lift", on_lift, NULL, &sub_l);
     if (rb_ai_service_start(g_svc) != ESP_OK) {
         printf("Motion callback start failed.\n");
         return;
@@ -177,14 +195,17 @@ void app_main(void) {
             (void)rb_button_feed_touch(&rearm_btn, &smp);
         }
         if ((tick % 10u) == 0u) {
-            rb_label_printf(&info, "Page %u/3  Shake:%lu  Rot:%lu",
-                            (unsigned)(g_page + 1u), (unsigned long)g_shake_hits, (unsigned long)g_rotate_hits);
+            rb_label_printf(&info, "Shake:%lu  Circle:%lu  Lift:%lu",
+                            (unsigned long)g_shake_hits, (unsigned long)g_rotate_hits, (unsigned long)g_lift_hits);
             if (g_page == 0) {
-                rb_label_set_text(&detail, "Shake=Audio Chime (ONE_SHOT)");
+                rb_label_set_style(&detail, g_shake_hits ? RB_STYLE_DANGER : RB_STYLE_SECONDARY);
+                rb_label_set_text(&detail, g_shake_hits ? "SHAKE! (Audio)" : "Ready: Shake/Circle/Lift");
             } else if (g_page == 1) {
-                rb_label_set_text(&detail, "Circle=Next Page (ONE_SHOT)");
+                rb_label_set_style(&detail, RB_STYLE_INFO);
+                rb_label_set_text(&detail, "CIRCLE! (Page)");
             } else {
-                rb_label_printf(&detail, "Last infer: %lu us", (unsigned long)g_last_inf_us);
+                rb_label_set_style(&detail, RB_STYLE_SUCCESS);
+                rb_label_printf(&detail, "LIFT! (%lu us)", (unsigned long)g_last_inf_us);
             }
             rb_display_flush(&disp);
         }

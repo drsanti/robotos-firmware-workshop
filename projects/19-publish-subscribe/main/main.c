@@ -90,15 +90,20 @@ void app_main(void) {
                    (unsigned long)seq, (double)metric, (unsigned long)g_cmd_rx);
 
             if (has_gfx) {
+                uint16_t rx_bg = g_led_on ? RBGFX_RGB(28, 124, 62) : RBGFX_RGB(42, 46, 54);
                 rbgfx_fill(&gfx, RBGFX_BLACK);
                 rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
                 rbgfx_text_scaled(&gfx, 12, 15, "19 Pub/Sub Node", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
-                rbgfx_text_fmt(&gfx, 14, 58, RBGFX_CYAN, RBGFX_BLACK, "Node: workshop_19_pubsub");
-                rbgfx_text_fmt(&gfx, 14, 82, RBGFX_WHITE, RBGFX_BLACK, "Pub seq  : %lu (0x61)", (unsigned long)seq);
-                rbgfx_text_fmt(&gfx, 14, 106, RBGFX_WHITE, RBGFX_BLACK, "Metric   : %.2f", (double)metric);
-                rbgfx_text_fmt(&gfx, 14, 130, RBGFX_GREEN, RBGFX_BLACK, "Host cmds: %lu (LED=%s)",
-                               (unsigned long)g_cmd_rx, g_led_on ? "ON" : "OFF");
-                rbgfx_text(&gfx, 14, 168, "Run: tools/host_event_monitor.py", RBGFX_GRAY, RBGFX_BLACK);
+                rbgfx_fill_round_rect(&gfx, 12, 50, disp->res.width - 24, 58, 8, RBGFX_RGB(20, 44, 72));
+                rbgfx_text_fmt(&gfx, 22, 58, RBGFX_CYAN, RBGFX_RGB(20, 44, 72),
+                               "TX Telemetry (0x61)  seq=%lu", (unsigned long)seq);
+                rbgfx_text_fmt(&gfx, 22, 82, RBGFX_WHITE, RBGFX_RGB(20, 44, 72),
+                               "Metric: %.2f   Heap: %luK", (double)metric, bsp_free_heap() / 1024ul);
+                rbgfx_fill_round_rect(&gfx, 12, 118, disp->res.width - 24, 52, 8, rx_bg);
+                rbgfx_text_scaled(&gfx, 22, 134, g_led_on ? "RX CMD: LED ON" : "RX CMD: LED OFF",
+                                  RBGFX_WHITE, rx_bg, 2);
+                rbgfx_text_fmt(&gfx, 14, 184, RBGFX_GRAY, RBGFX_BLACK,
+                               "Host cmds: %lu  |  host_event_monitor.py", (unsigned long)g_cmd_rx);
                 bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
             }
         }
