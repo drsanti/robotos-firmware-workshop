@@ -73,6 +73,11 @@ void app_main(void) {
         return;
     }
 
+    if (bsp_audio_init() != 0) {
+        rb_label_printf(&stats, "Audio init failed on %s", bsp_hw_model());
+        rb_display_flush(&disp);
+        return;
+    }
     (void)bsp_mic_enable(1);
     bsp_mic_gain(75);
     bsp_mic_mute(0);
