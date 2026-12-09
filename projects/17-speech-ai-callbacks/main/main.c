@@ -2,7 +2,7 @@
  * 17-speech-ai-callbacks — ROBOTOS Firmware Workshop (Level 4, ES3C28P)
  *
  * Demonstrates:
- *   1. Dynamic class discovery + class-ID callback registration (rb_ai_on_class_id)
+ *   1. High-level rb_ai_service_t + dynamic class-ID callback registration (rb_ai_on_class_id)
  *   2. Real LCD color banner, audio chime, and RGB LED control on keyword events
  *   3. Supports active trained KWS classes (e.g. red/green/blue/off or start/stop/next)
  */
@@ -14,26 +14,15 @@
 #include "nvs_flash.h"
 #include "bsp.h"
 #include "robotos_ai.h"
-#include "robotos_speech.h"
+#include "robotos_ai_service.h"
 #include "ui/display.h"
 #include "ui/gfx.h"
 
-static rb_ai_t          *g_ai = NULL;
-static rb_mic_t          g_mic;
+static rb_ai_service_t  *g_svc = NULL;
 static volatile uint8_t  g_r = 0, g_g = 32, g_b = 64;
 static volatile uint8_t  g_beep_req = 0;
 static volatile uint32_t g_hits = 0;
 static char              g_last_cmd[32] = "waiting";
-
-static void on_speech_scores(void *user, const float *scores, uint8_t class_count,
-                             uint16_t class_id, const char *label,
-                             uint32_t invoke_ms, uint8_t alert) {
-    (void)user; (void)class_id; (void)label; (void)alert;
-    if (g_ai && scores && class_count > 0) {
-        (void)rb_ai_feed_scores(g_ai, bsp_mono_ns(), RB_AI_CLOCK_MONOTONIC_NS,
-                                scores, class_count, 0u, invoke_ms * 1000u, true);
-    }
-}
 
 static void on_keyword_cb(const rb_ai_event_t *ev, void *user) {
     (void)user;
@@ -99,58 +88,27 @@ void app_main(void) {
         return;
     }
 
-    rb_mic_init(&g_mic, NULL, 0, NULL, NULL, NULL, NULL);
-    (void)bsp_mic_enable(1);
-    bsp_mic_gain(75);
-    if (rb_speech_init(&(rb_speech_config_t){ .node = NULL, .mic = &g_mic }) != 0) return;
-
-    uint8_t digest[32] = {0}, n_cls = 0;
-    uint32_t gen = 0;
-    (void)rb_speech_get_model_identity(digest, &gen, &n_cls);
-    if (n_cls == 0 || n_cls > RB_AI_MAX_CLASSES) n_cls = 6;
-
-    rb_ai_model_package_t pkg = {
-        .struct_size = sizeof(pkg), .format_version = 1,
-        .model_id = "speech-cb", .model_version = "1.0.0",
-        .modality = RB_AI_MODALITY_KWS, .feature_profile = "kws_fft_mel_v1",
-        .sample_rate_hz = 16000, .hop_ms = 20, .smoothing_window = 1,
-        .default_threshold = 0.58f, .allow_no_background_oneshot = true,
-        .class_count = n_cls,
+    rb_ai_service_config_t cfg = {
+        .struct_size = sizeof(cfg),
+        .modality = RB_AI_MODALITY_KWS,
+        .mic_gain_pct = 75,
     };
-    for (uint8_t i = 0; i < n_cls; i++) {
-        uint8_t is_bg = 0, rgb[3] = {0}, rgb_v = 0;
-        rb_ai_class_spec_t *cs = &pkg.classes[i];
-        cs->tensor_index = i;
-        if (rb_speech_get_class_info((int)i, cs->name, sizeof(cs->name), &is_bg, rgb, &rgb_v) != 0) {
-            snprintf(cs->name, sizeof(cs->name), "cls_%u", (unsigned)i);
-        }
-        memcpy(cs->class_id, cs->name, sizeof(cs->class_id));
-        memcpy(cs->display_label, cs->name, sizeof(cs->display_label));
-        cs->role = is_bg ? RB_AI_ROLE_BACKGROUND : RB_AI_ROLE_COMMAND;
-        cs->policy = is_bg ? RB_AI_POLICY_RESULT_ONLY : RB_AI_POLICY_SPEECH_UTTERANCE;
-        cs->threshold = 0.58f;
-        cs->cooldown_ms = 700;
-    }
+    if (rb_ai_service_create(&cfg, &g_svc) != ESP_OK) return;
 
-    rb_ai_config_t acfg = { .struct_size = sizeof(acfg), .modality = RB_AI_MODALITY_KWS, .async_dispatch = true };
-    if (rb_ai_create(&acfg, &g_ai) != ESP_OK || rb_ai_load_embedded(g_ai, &pkg) != ESP_OK) return;
-    for (uint8_t i = 0; i < n_cls; i++) {
+    rb_ai_t *ai = rb_ai_service_get_ai(g_svc);
+    rb_ai_model_package_t pkg = {0};
+    (void)rb_ai_get_active_package(ai, &pkg);
+    for (uint8_t i = 0; i < pkg.class_count; i++) {
         if (pkg.classes[i].role == RB_AI_ROLE_COMMAND) {
             rb_ai_sub_t *sub = NULL;
-            (void)rb_ai_on_class_id(g_ai, pkg.classes[i].class_id, on_keyword_cb, NULL, &sub);
+            (void)rb_ai_on_class_id(ai, pkg.classes[i].class_id, on_keyword_cb, NULL, &sub);
         }
     }
-    if (rb_ai_start(g_ai) != ESP_OK) return;
-    rb_speech_set_result_cb(on_speech_scores, NULL);
-    (void)rb_speech_set_enabled(1);
+    if (rb_ai_service_start(g_svc) != ESP_OK) return;
     xTaskCreate(audio_task, "sp_audio", 4096, NULL, 5, NULL);
 
-    int16_t pcm[320 * 2];
-    uint32_t tick = 0;
     while (1) {
-        size_t got = bsp_audio_read(pcm, 320);
-        if (got > 0) { (void)rb_speech_feed_pcm(pcm, got); }
-        if (has_gfx && (tick % 10u) == 0u) {
+        if (has_gfx) {
             uint16_t swatch = RBGFX_RGB(g_r ? 220 : 20, g_g ? 220 : 20, g_b ? 220 : 20);
             rbgfx_fill(&gfx, RBGFX_BLACK);
             rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
@@ -162,7 +120,6 @@ void app_main(void) {
             rbgfx_text(&gfx, 16, 174, "Speak a trained keyword (red/green/blue/off)", RBGFX_GRAY, RBGFX_BLACK);
             bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
         }
-        tick++;
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(100));
     }
 }

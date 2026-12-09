@@ -2,10 +2,11 @@
  * 14-motion-ai-callbacks — ROBOTOS Firmware Workshop (Level 4, WS28P)
  *
  * Demonstrates:
- *   1. Stable class-ID callbacks via rb_ai_on_class_id() (shake & rotate)
- *   2. Shake triggers real audio feedback via bsp_audio_write()
- *   3. Rotate cycles LCD display pages (Summary / Timing / Controls)
- *   4. RB_AI_POLICY_ONE_SHOT + explicit rb_ai_rearm() via touch button
+ *   1. High-level rb_ai_service_t (zero sensor/ring/arena boilerplate)
+ *   2. Stable class-ID callbacks via rb_ai_on_class_id() (shake & rotate)
+ *   3. Shake triggers real audio feedback via bsp_audio_write()
+ *   4. Rotate cycles LCD display pages (Summary / Timing / Controls)
+ *   5. RB_AI_POLICY_ONE_SHOT + explicit rb_ai_rearm() via touch button
  */
 #include <math.h>
 #include <stdio.h>
@@ -15,19 +16,18 @@
 #include "nvs_flash.h"
 #include "bsp.h"
 #include "robotos_ai.h"
+#include "robotos_ai_service.h"
 #include "robotos_sdk.h"
 #include "imu_demo_models.h"
 #include "rb_button.h"
 #include "rb_label.h"
 #include "rb_screen.h"
 
-__attribute__((aligned(16))) static uint8_t g_arena[24 * 1024];
-
-static rb_ai_t         *g_ai = NULL;
-static volatile uint8_t g_page = 0;
+static rb_ai_service_t  *g_svc = NULL;
+static volatile uint8_t  g_page = 0;
 static volatile uint32_t g_shake_hits = 0;
 static volatile uint32_t g_rotate_hits = 0;
-static volatile uint8_t g_beep_req = 0;
+static volatile uint8_t  g_beep_req = 0;
 static volatile uint32_t g_last_inf_us = 0;
 
 static void on_shake(const rb_ai_event_t *ev, void *user) {
@@ -54,8 +54,8 @@ static void on_rotate(const rb_ai_event_t *ev, void *user) {
 
 static void on_rearm_btn(rb_button_t *btn, rb_button_event_t ev, void *user) {
     (void)btn; (void)user;
-    if (ev == RB_BUTTON_EV_CLICK && g_ai) {
-        (void)rb_ai_rearm(g_ai);
+    if (ev == RB_BUTTON_EV_CLICK && g_svc) {
+        (void)rb_ai_rearm(rb_ai_service_get_ai(g_svc));
         printf("ONE_SHOT rearmed via touch button.\n");
     }
 }
@@ -86,35 +86,11 @@ static void audio_feedback_task(void *arg) {
     }
 }
 
-static void imu_acq_task(void *arg) {
-    (void)arg;
-    static rb_imu_sample_t ring_buf[128], win[100];
-    rb_imu_ring_t ring;
-    (void)rb_imu_ring_init(&ring, ring_buf, 128, 100000000ULL);
-    uint32_t tick = 0;
-    TickType_t last_wake = xTaskGetTickCount();
-    while (1) {
-        float a[3] = {0}, g[3] = {0};
-        if (bsp_imu_read(a, g) == 0) {
-            rb_imu_sample_t s = { bsp_mono_ns(), { a[0], a[1], a[2], g[0], g[1], g[2] } };
-            (void)rb_imu_ring_push(&ring, &s);
-        }
-        if ((tick % 10u) == 0u && g_ai) {
-            size_t cnt = 0;
-            if (rb_imu_ring_snapshot(&ring, bsp_mono_ns(), win, 100, &cnt) == ESP_OK && cnt == 100) {
-                (void)rb_ai_feed_imu(g_ai, win, cnt);
-            }
-        }
-        tick++;
-        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(20));
-    }
-}
-
 void app_main(void) {
     (void)nvs_flash_init();
     bsp_init();
 
-    rb_display_t disp;
+    rb_display_t disp = {0};
     if (rb_display_open(&disp) != 0) return;
 
     rb_screen_t scr;
@@ -158,7 +134,7 @@ void app_main(void) {
         .verify_digest = true, .modality = RB_AI_MODALITY_IMU,
         .feature_profile = RB_IMU_FEATURES_ID,
         .model_bytes = k_imu_model_3c_tflite, .model_size = sizeof(k_imu_model_3c_tflite),
-        .arena_required_bytes = sizeof(g_arena),
+        .arena_required_bytes = 24u * 1024u,
         .sample_rate_hz = 50, .window_samples = 100, .hop_ms = 200,
         .smoothing_window = 1, .default_threshold = 0.55f, .class_count = 3,
         .classes = {
@@ -169,21 +145,26 @@ void app_main(void) {
     };
     memcpy(pkg.digest_sha256, k_imu_model_3c_sha256, RB_AI_SHA256_BYTES);
 
-    rb_ai_config_t cfg = {
-        .struct_size = sizeof(cfg), .modality = RB_AI_MODALITY_IMU,
-        .arena = g_arena, .arena_bytes = sizeof(g_arena), .async_dispatch = true,
+    rb_ai_service_config_t cfg = {
+        .struct_size = sizeof(cfg),
+        .modality = RB_AI_MODALITY_IMU,
+        .arena_bytes = 24u * 1024u,
     };
     rb_ai_sub_t *sub_s = NULL, *sub_r = NULL;
-    if (rb_ai_create(&cfg, &g_ai) != ESP_OK || rb_ai_load_embedded(g_ai, &pkg) != ESP_OK ||
-        rb_ai_on_class_id(g_ai, "shake", on_shake, NULL, &sub_s) != ESP_OK ||
-        rb_ai_on_class_id(g_ai, "rotate", on_rotate, NULL, &sub_r) != ESP_OK ||
-        rb_ai_start(g_ai) != ESP_OK) {
+    if (rb_ai_service_create(&cfg, &g_svc) != ESP_OK ||
+        rb_ai_service_load_embedded(g_svc, &pkg) != ESP_OK) {
         printf("Motion callback init failed.\n");
+        return;
+    }
+    rb_ai_t *ai = rb_ai_service_get_ai(g_svc);
+    if (rb_ai_on_class_id(ai, "shake", on_shake, NULL, &sub_s) != ESP_OK ||
+        rb_ai_on_class_id(ai, "rotate", on_rotate, NULL, &sub_r) != ESP_OK ||
+        rb_ai_service_start(g_svc) != ESP_OK) {
+        printf("Motion callback start failed.\n");
         return;
     }
 
     xTaskCreate(audio_feedback_task, "cb_audio", 4096, NULL, 5, NULL);
-    xTaskCreate(imu_acq_task, "imu_acq", 8192, NULL, 6, NULL);
 
     uint32_t tick = 0;
     while (1) {
