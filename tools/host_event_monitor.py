@@ -188,7 +188,7 @@ def main() -> int:
         print("ERROR: pyserial is required. Install with: pip install pyserial", file=sys.stderr)
         return 1
 
-    ser = serial.Serial(args.port, args.baud, timeout=0.05)
+    ser = serial.Serial(args.port, args.baud, timeout=0.05, write_timeout=0.5)
     buf = bytearray()
     start = time.monotonic()
     last_cmd = start
