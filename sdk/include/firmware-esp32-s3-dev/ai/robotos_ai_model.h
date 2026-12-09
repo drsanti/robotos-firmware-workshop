@@ -80,6 +80,10 @@ typedef struct {
 /* Compute SHA-256 over arbitrary bytes. */
 void rb_ai_sha256(const void *data, size_t len, uint8_t out_digest[RB_AI_SHA256_BYTES]);
 
+/* Compute SHA-256 over data[0..len), skipping byte range [skip_off, skip_off+skip_len). */
+void rb_ai_sha256_skip(const void *data, size_t len, size_t skip_off, size_t skip_len,
+                       uint8_t out_digest[RB_AI_SHA256_BYTES]);
+
 /* Validate package metadata, SHA-256 digest, TFLite flatbuffer magic,
  * class IDs/names/indices, roles, and policies before model activation. */
 esp_err_t rb_ai_validate_package(const rb_ai_model_package_t *pkg,

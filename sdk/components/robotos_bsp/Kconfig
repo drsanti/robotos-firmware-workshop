@@ -1,0 +1,8 @@
+menu "ROBOTOS Board Support"
+    config RSP_LINK_USB_JTAG
+        bool "Use USB-Serial/JTAG for ROBOTOS serial protocol link"
+        default n
+        help
+            Route ROBOTOS serial protocol frames over on-chip USB-Serial/JTAG
+            instead of UART0 so ESP_LOG output on UART0 does not mix with protocol frames.
+endmenu

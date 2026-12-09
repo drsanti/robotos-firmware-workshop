@@ -1,5 +1,12 @@
 # librobotos_fw changelog
 
+## 0.4.1-rc1 — stabilization, unified AI runtime & binary workshop SDK
+
+- Fixed `robotos_ai` runtime bugs: transactional model replacement preserving the active model on failure, proper dispatcher task exit synchronization in `rb_ai_destroy`, subscription persistence across `stop()`/`start()`, refcounted `in_flight` + magic/handle validation for safe concurrent and self-unsubscribe, inference vs stop/swap race checks, and disarmed initial state for no-background `ONE_SHOT` models.
+- Added global `rb_tflm_global_lock()`/`rb_tflm_global_unlock()` across `robotos_tflm`, `robotos_ai`, and `robotos_ml` (`ml_tflite_v2`); updated `rb_speech_result_cb_t` to emit full class score vectors plus active model identity/class metadata queries.
+- Fixed FlatBuffer vtable offset sign in `scripts/gen_sample_imu_model.py` and regenerated `imu_demo_models.h` (`2c`, `3c`, `5c`); verified end-to-end `5c` IMU TFLM execution and transactional hot-swap on `ws28p`.
+- Completed `scripts/package_sdk.py` (`robotos_fw_prebuilt`, `robotos_ai_prebuilt`, `robotos_bsp`, all 10 required static archives, public headers, `models/`, strict missing-lib check, and `--zip`) and added 10 complete ESP-IDF workshop applications under `examples/sdk_workshop/`.
+
 ## 0.4.0 — unified RAP/UI v2 firmware + production Edge AI SDK
 
 - Reconciled `0.3.59` RAP, UI v2 (`ui/theme.c`, `ui/gallery.c`, `ui/rap_*`), Motion ML, and P0 diagnostics/UI-owner work onto `main`.

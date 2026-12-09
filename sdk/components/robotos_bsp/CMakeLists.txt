@@ -36,3 +36,10 @@ idf_component_register(
         nvs_flash
 )
 target_compile_definitions(${COMPONENT_LIB} PUBLIC ROBOTOS_BOARD_${BOARD}=1)
+target_link_options(${COMPONENT_LIB} INTERFACE
+    "-Wl,-u,bsp_mic_enable"
+    "-Wl,-u,bsp_audio_read"
+    "-Wl,-u,bsp_mic_gain"
+    "-Wl,-u,bsp_mic_mute"
+    "-Wl,-u,bsp_imu_read"
+)

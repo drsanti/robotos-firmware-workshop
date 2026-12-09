@@ -1,7 +1,7 @@
 {
   "sdk_version": "0.4.1-rc1",
   "abi_version": "0x00010000",
-  "source_sha": "71f08dc87b3a52015caf996c6f3ce38a0c4c063b",
+  "source_sha": "b55af39294c13b13325b13dcf5e5280fdef39641",
   "target": "esp32s3",
   "supported_boards": [
     "es3c28p",
@@ -14,8 +14,8 @@
       "bytes": 29205
     },
     "CHANGELOG.md": {
-      "sha256": "9676fdf93c7f43bb52ab6d6d961f675c73893f480d7f3a210f226ac283a7fb71",
-      "bytes": 7511
+      "sha256": "034815d65884618d939671d43cd48057b54ee996c30af668f8ac6288c699a563",
+      "bytes": 8749
     },
     "components/robotos_ai_prebuilt/CMakeLists.txt": {
       "sha256": "c7c1b407e8b2e1ca9247413a891a755b34360f1cd7a1d425fbb2cf9340d8cc68",
@@ -24,6 +24,10 @@
     "components/robotos_bsp/CMakeLists.txt": {
       "sha256": "20569a482dde19c6db502c2c32692c7386ebd8793207ea32ce39f12559fe8c6a",
       "bytes": 1158
+    },
+    "components/robotos_bsp/Kconfig": {
+      "sha256": "4322f88ca4b25ac72add20b7bd8ffc2d26050256499793750b15bbf611a37792",
+      "bytes": 342
     },
     "components/robotos_fw_prebuilt/CMakeLists.txt": {
       "sha256": "ed646f7db38b8f1f9ace769c84fe8d083b8230e559595e923dfaea08f6ff06ba",
@@ -306,12 +310,16 @@
       "bytes": 4847
     },
     "include/firmware-esp32-s3-dev/ai/robotos_ai_model.h": {
-      "sha256": "84855ad0a87282a3b1caee6281af818728114a353dc5b4f8873cfa9c0bfb3614",
-      "bytes": 3049
+      "sha256": "6151f1e44893d3ba90ddc7d835f66445427c7fa6809a4e7b6a138481a5f4d1b6",
+      "bytes": 3293
     },
     "include/firmware-esp32-s3-dev/ai/robotos_ai_proto.h": {
       "sha256": "e5de3919d965b14e84124e8c7517561a8bce2fbe7b910a658cb3d1a6849afbdd",
       "bytes": 1061
+    },
+    "include/firmware-esp32-s3-dev/ai/robotos_ai_service.h": {
+      "sha256": "f273e97d888d5d25ab55e490423508cf5aff0773f9d366ecad59ed2b48e49b42",
+      "bytes": 2812
     },
     "include/firmware-esp32-s3-dev/ai/robotos_imu.h": {
       "sha256": "22133adb3a6fb60002def6fad9bb5c4a3ca84221720683c7f2cd264ce4c62abc",
@@ -642,48 +650,48 @@
       "bytes": 7176
     },
     "lib/libespressif__esp-nn.a": {
-      "sha256": "b7071d7d18f0669c267da9bf6ce33cc06919643876a15a224ff3bb3780b56c28",
-      "bytes": 1372924
+      "sha256": "6741e5bd35dc5cf6adcf7e17cf7f4b6eb3afcd9b6376496b4f2b49c531c6e28a",
+      "bytes": 1374040
     },
     "lib/libespressif__esp-tflite-micro.a": {
-      "sha256": "12791eb3908e4d9710435279987350ee88678f0dccf697e60177316541a25828",
-      "bytes": 59661848
+      "sha256": "605c37cbc6c14f92fd2d9b2acdaf5872e429425e71c3947f0a5c12d8e25d4a6a",
+      "bytes": 59685176
     },
     "lib/librobotos_ai.a": {
-      "sha256": "f60ea811bda0260dd364f123e21a9a4064d936326a77ee94a3d321823d394abd",
-      "bytes": 258034
+      "sha256": "25741968ba21196833dad0c3956194c6da2885e105b3def69d22f0e8d4939b3a",
+      "bytes": 343964
     },
     "lib/librobotos_fw.a": {
-      "sha256": "629f792da9be2e1487946f09a440715b0f23b4fe560376184b7a782dd81f8d80",
-      "bytes": 2222456
+      "sha256": "abe1b6472d65215023e68de04f53e130af21ec1158412b21a9b63c43944466b6",
+      "bytes": 2225048
     },
     "lib/librobotos_imu.a": {
-      "sha256": "71a47969409bbd54ecfdf9c52dc6ee692ec03be2af2fdc4c2902e26b43211dbd",
-      "bytes": 24602
+      "sha256": "e9472d97158392ce3f25cb0d39e39a0814362a7daeaaf4a876fb50e2888dc206",
+      "bytes": 24666
     },
     "lib/librobotos_imu_features.a": {
-      "sha256": "7d001a108f920ef84c8bf9b4e2b47b81e12f9f0ddec8ecc903c44d6cf842b0b9",
-      "bytes": 17812
+      "sha256": "a4ad1f1c85438c6e06036dd70f47c982b41a78cf6a3ecf430da6b4dbc244cba3",
+      "bytes": 17872
     },
     "lib/librobotos_kws_features.a": {
-      "sha256": "cb455ee1803f52f84906efcce19f89a1cf03b7dd31651c15f0d2f838166e3270",
-      "bytes": 34718
+      "sha256": "648b3a5895f39732d39b45a673c6ee7bc06270105ae07f699437a3b77800b138",
+      "bytes": 34778
     },
     "lib/librobotos_ml.a": {
-      "sha256": "e40088ce3a3dfe6eeae5bde17921a38a57a21b46c6bc2068fd7ec31f48d5c635",
-      "bytes": 635082
+      "sha256": "150237cdb96f88d94a7495a4655cf33fa42d7933107917e5b22eab8044cf5f6c",
+      "bytes": 636346
     },
     "lib/librobotos_speech.a": {
-      "sha256": "c9b2f40fe6c2bf72460d68039a861b8c9ef4010dede872f9ac8c5c723f325d26",
-      "bytes": 237880
+      "sha256": "2710e45ee233415a1248852098fb43d95273d15b31f86da5b6fb545375dd73a8",
+      "bytes": 237976
     },
     "lib/librobotos_tflm.a": {
-      "sha256": "d1d5569ba1675729277fb12b525db2bf17e4dab6534d362bf264f2341989e92e",
-      "bytes": 2839852
+      "sha256": "66d0149f4de5480f70ba0d1d4eb2df7dfedb00a97cfacf77343206f7845dd382",
+      "bytes": 2840020
     },
     "lib/libzenoh_pico.a": {
-      "sha256": "e4e5da02c27120f5f1cb245eb4c1ea5564fab8e1e2f009a16505e5ac510c1b90",
-      "bytes": 6331374
+      "sha256": "ac193068d76c74930f6e652ff9dea3f4118ba574c3f3e24c134fb6fa7e4791c0",
+      "bytes": 6337522
     },
     "LICENSE-APACHE": {
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
@@ -766,8 +774,8 @@
       "bytes": 872
     },
     "ports/esp_idf.c": {
-      "sha256": "1bc91c5714c3863cfb9959149f62cd4ab46e9963ed9bc33fece3f15e7484cf56",
-      "bytes": 6944
+      "sha256": "660bee7482faad1749f3a8283933f17e3d8559760934796d8be54d6754d8ae24",
+      "bytes": 6987
     },
     "ports/p0_profile.h": {
       "sha256": "aa63e3eab1cb2ff6cce5a6f271253c97368fd7072d14235bb6de2a8d906a7450",

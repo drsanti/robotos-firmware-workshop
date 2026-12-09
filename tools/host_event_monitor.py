@@ -86,11 +86,80 @@ def decode_frame(raw: bytes) -> tuple[int, int, bytes] | None:
     return msg_type, seq, dec[5 : 5 + length]
 
 
+def _pb_fields(buf: bytes) -> dict[int, list]:
+    out: dict[int, list] = {}
+    i = 0
+    n = len(buf)
+    while i < n:
+        tag = 0
+        shift = 0
+        while i < n:
+            b = buf[i]
+            i += 1
+            tag |= (b & 0x7F) << shift
+            if not (b & 0x80):
+                break
+            shift += 7
+        fnum = tag >> 3
+        wt = tag & 0x7
+        if wt == 0:
+            v = 0
+            s = 0
+            while i < n:
+                b = buf[i]
+                i += 1
+                v |= (b & 0x7F) << s
+                if not (b & 0x80):
+                    break
+                s += 7
+            out.setdefault(fnum, []).append(v)
+        elif wt == 2:
+            ln = 0
+            s = 0
+            while i < n:
+                b = buf[i]
+                i += 1
+                ln |= (b & 0x7F) << s
+                if not (b & 0x80):
+                    break
+                s += 7
+            out.setdefault(fnum, []).append(buf[i : i + ln])
+            i += ln
+        elif wt == 5:
+            out.setdefault(fnum, []).append(buf[i : i + 4])
+            i += 4
+        elif wt == 1:
+            out.setdefault(fnum, []).append(buf[i : i + 8])
+            i += 8
+        else:
+            break
+    return out
+
+
 def format_packet(msg_type: int, seq: int, payload: bytes) -> str:
     if msg_type == 0x00:
         return f"[LOG seq={seq}] {payload.decode('utf-8', 'replace').rstrip()}"
     if msg_type == 0x01:
         return f"[HEARTBEAT seq={seq}] len={len(payload)}"
+    if msg_type == 0x2E:
+        env = _pb_fields(payload)
+        schema = env.get(3, [b""])[-1].decode("utf-8", "replace")
+        pub = env.get(4, [b""])[-1].decode("utf-8", "replace")
+        inner = _pb_fields(env.get(7, [b""])[-1])
+        if schema == "robotos.ai.v1.ClassificationEvent" and inner:
+            mod = {1: "IMU", 2: "KWS"}.get(inner.get(4, [0])[-1], str(inner.get(4, [0])[-1]))
+            kind = {0: "RESULT", 1: "ENTER", 2: "EXIT", 3: "RECOGNITION", 4: "STATUS"}.get(
+                inner.get(5, [0])[-1], str(inner.get(5, [0])[-1])
+            )
+            cname = inner.get(11, [b"?"])[-1].decode("utf-8", "replace")
+            idx = inner.get(6, [0])[-1]
+            score_raw = inner.get(12, [b"\x00\x00\x00\x00"])[-1]
+            score = struct.unpack("<f", score_raw)[0] if len(score_raw) == 4 else 0.0
+            infer_us = inner.get(13, [0])[-1]
+            return (
+                f"[AI_EVENT seq={seq} pub={pub}] mod={mod} kind={kind} "
+                f"class={cname} idx={idx} score={score:.3f} infer={infer_us}us"
+            )
     if msg_type == 0x70 and len(payload) == 36:
         magic, tensor_idx, kind, modality, _res, score, infer_us, cname = struct.unpack("<IBBBBfI24s", payload)
         if magic == 0x45414252:  # 'RBAE'

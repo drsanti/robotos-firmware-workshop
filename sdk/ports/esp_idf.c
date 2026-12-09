@@ -61,7 +61,7 @@ static void boot_button_factory_reset(void) {
     ESP_EARLY_LOGW("board", "BOOT held — NVS erased (factory reset)");
 }
 
-#ifdef RSP_LINK_USB_JTAG
+#if defined(RSP_LINK_USB_JTAG) || defined(CONFIG_RSP_LINK_USB_JTAG)
 /* ---------------- bring-up link: USB-Serial/JTAG ---------------- */
 #include "driver/usb_serial_jtag.h"
 
