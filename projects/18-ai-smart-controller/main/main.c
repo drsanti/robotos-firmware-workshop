@@ -41,10 +41,14 @@ static rb_style_t style_for_action(const char *id) {
 }
 
 static void on_ctrl_action(const rb_ai_event_t *ev, const rb_ai_action_binding_t *binding, void *user) {
-    (void)binding; (void)user;
+    (void)user;
     if (!g_armed) return;
+    if (ev->kind == RB_AI_EVENT_RESULT && ev->score < 0.45f) return;
     g_triggers++;
     g_act_style = style_for_action(ev->class_id);
+    if (binding && (binding->rgb[0] || binding->rgb[1] || binding->rgb[2]) && (bsp_caps() & BOARD_CAP_LED)) {
+        bsp_led_rgb(binding->rgb[0], binding->rgb[1], binding->rgb[2]);
+    }
     snprintf(g_last_act, sizeof(g_last_act), "%.16s (%d%%)",
              ev->class_name, (int)(ev->score * 100.0f));
     printf("SMART_CTRL trigger=%s score=%.3f total=%lu\n",
@@ -158,8 +162,8 @@ void app_main(void) {
             if (cs->role != RB_AI_ROLE_COMMAND) continue;
             rb_ai_action_binding_t *b = &bindings[nb++];
             snprintf(b->class_id_or_name, sizeof(b->class_id_or_name), "%s", cs->class_id);
-            b->kind = RB_AI_ACTION_SET_RGB;
-            b->trigger_kind = RB_AI_EVENT_RECOGNITION;
+            b->kind = RB_AI_ACTION_CALLBACK;
+            b->trigger_kind = RB_AI_EVENT_RESULT;
             b->fn = on_ctrl_action;
             if (strstr(cs->class_id, "red") || strstr(cs->class_id, "stop") || strstr(cs->name, "แดง")) {
                 b->rgb[0] = 128;
