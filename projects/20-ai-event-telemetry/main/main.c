@@ -29,7 +29,30 @@ static rb_node_t g_node;
 static rb_pub_t  g_ai_pub;
 static rb_ai_service_t *g_svc = NULL;
 static volatile uint32_t g_pub_cnt = 0;
+static volatile uint8_t  g_last_idx = 0;
+static volatile float    g_last_score = 0.0f;
 static char g_last_lbl[32] = "-";
+
+static uint16_t color_for_event(const char *lbl, uint8_t idx) {
+    if (!lbl || strcmp(lbl, "-") == 0 || strcmp(lbl, "idle") == 0 ||
+        strcmp(lbl, "background") == 0 || strcmp(lbl, "unknown") == 0) {
+        return RBGFX_RGB(64, 68, 78);
+    }
+    if (strcmp(lbl, "red") == 0 || strcmp(lbl, "stop") == 0 || strcmp(lbl, "shake") == 0) {
+        return RBGFX_RGB(190, 44, 44);
+    }
+    if (strcmp(lbl, "green") == 0 || strcmp(lbl, "start") == 0 || strcmp(lbl, "lift") == 0) {
+        return RBGFX_RGB(34, 148, 70);
+    }
+    if (strcmp(lbl, "blue") == 0 || strcmp(lbl, "next") == 0 || strcmp(lbl, "circle") == 0) {
+        return RBGFX_RGB(38, 112, 210);
+    }
+    static const uint16_t k_palette[4] = {
+        RBGFX_RGB(190, 128, 24), RBGFX_RGB(150, 56, 178),
+        RBGFX_RGB(24, 148, 158), RBGFX_RGB(186, 78, 118),
+    };
+    return k_palette[idx & 3u];
+}
 
 static void on_ai_publish(const rb_ai_event_t *ev, void *user) {
     (void)user;
@@ -40,6 +63,8 @@ static void on_ai_publish(const rb_ai_event_t *ev, void *user) {
         (void)rb_publish(&g_ai_pub, env_buf, (uint16_t)env_len);
         g_pub_cnt++;
     }
+    g_last_idx = ev->tensor_index;
+    g_last_score = ev->score;
     snprintf(g_last_lbl, sizeof(g_last_lbl), "%s", ev->class_name);
     rb_log(&g_node, "ai.event %s idx=%u score=%.2f infer=%luus",
            ev->class_name, (unsigned)ev->tensor_index,
@@ -116,15 +141,19 @@ void app_main(void) {
     uint32_t tick = 0;
     while (1) {
         rb_spin_once(&g_node);
-        if (has_gfx && (tick % 25u) == 0u) {
+        if (has_gfx && (tick % 10u) == 0u) {
+            uint16_t badge = color_for_event(g_last_lbl, g_last_idx);
             rbgfx_fill(&gfx, RBGFX_BLACK);
             rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
             rbgfx_text_scaled(&gfx, 12, 15, "20 AI Telemetry", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
-            rbgfx_text_fmt(&gfx, 14, 58, RBGFX_CYAN, RBGFX_BLACK, "Board: %s (%s)",
+            rbgfx_text_fmt(&gfx, 14, 52, RBGFX_CYAN, RBGFX_BLACK, "Board: %s (%s)",
                            bsp_hw_model(), use_imu ? "IMU" : (use_mic ? "MIC" : "NONE"));
-            rbgfx_text_fmt(&gfx, 14, 84, RBGFX_GREEN, RBGFX_BLACK, "Last event: %s", g_last_lbl);
-            rbgfx_text_fmt(&gfx, 14, 110, RBGFX_WHITE, RBGFX_BLACK, "Published : %lu (0x2E)", (unsigned long)g_pub_cnt);
-            rbgfx_text(&gfx, 14, 150, "Decode with tools/host_event_monitor.py", RBGFX_GRAY, RBGFX_BLACK);
+            rbgfx_fill_round_rect(&gfx, 14, 76, disp->res.width - 28, 44, 8, badge);
+            char ev_txt[48];
+            snprintf(ev_txt, sizeof(ev_txt), "%s (%.0f%%)", g_last_lbl, (double)(g_last_score * 100.0f));
+            rbgfx_text_scaled(&gfx, 24, 90, ev_txt, RBGFX_WHITE, badge, 2);
+            rbgfx_text_fmt(&gfx, 14, 134, RBGFX_WHITE, RBGFX_BLACK, "Published : %lu (0x2E)", (unsigned long)g_pub_cnt);
+            rbgfx_text(&gfx, 14, 164, "Decode with tools/host_event_monitor.py", RBGFX_GRAY, RBGFX_BLACK);
             bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
         }
         tick++;
