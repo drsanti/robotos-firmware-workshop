@@ -33,7 +33,7 @@ bsp_audio_init() + bsp_audio_read() @ 16 kHz -> Peak/RMS/dBFS -> waveform + 24-s
 ## 7. SDK API Explanation
 
 - `bsp_mic_enable() / bsp_mic_gain() / bsp_audio_read()`: Configures and reads 16 kHz microphone PCM frames.
-- `rb_vu_set_level()`: Updates segmented dBFS VU bar and decaying peak-hold marker.
+- `rbgfx_fill_round_rect()` / `rbgfx_line()`: Draw the application-computed segmented meter and waveform. Peak-hold decay is implemented in `main.c`.
 
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
@@ -52,7 +52,7 @@ Speaking or clapping near the ES3C28P lights up the segmented dBFS VU meter and 
 
 ## 10. Runtime Experiments (No Source Edits)
 
-- Compare quiet room baseline (`~ -50 dBFS`), normal speech, and a sharp clap (observe peak-hold decay).
+- Compare quiet room baseline (measure the actual dBFS), normal speech, and a sharp clap (observe peak-hold decay).
 
 ## 11. Troubleshooting
 

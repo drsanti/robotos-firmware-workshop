@@ -9,8 +9,8 @@ Combine capability-aware Edge AI (Motion on WS28P, Speech on ES3C28P) with an Ar
 ## 2. Learning Objectives
 
 - Select AI modality dynamically using `bsp_caps()` (`BOARD_CAP_IMU` vs. `BOARD_CAP_MIC`).
-- Gate inference/actuation cleanly with `rb_ai_start()` and `rb_ai_stop()` via a touch button.
-- Ensure disarmed mode never triggers spurious actions.
+- Gate inference/actuation cleanly with `rb_ai_service_start()` and `rb_ai_service_stop()` via a touch button.
+- Observe the intended disarmed action gate; this demo is not a safety interlock.
 
 ## 3. Supported Boards
 
@@ -28,11 +28,12 @@ bsp_caps() -> IMU (ws28p) or Speech (es3c28p) -> Arm/Disarm FSM -> LCD + LED
 
 ## 6. Source Code Walkthrough
 
-- `main/main.c` configures Motion AI on WS28P or Speech AI on ES3C28P, displays the active modality and `ARMED / DISARMED` state, and lets the user toggle arming via a touch button.
+- `main/main.c` configures Motion AI on WS28P or Speech AI on ES3C28P, displays the active modality and `ARMED / DISARMED` state, and lets the user toggle arming via a touch button. The action router binds IMU recognition events or KWS result events to application callbacks.
 
 ## 7. SDK API Explanation
 
-- `rb_ai_start() / rb_ai_stop()`: Starts and pauses AI inference/event dispatch cleanly.
+- `rb_ai_start() / rb_ai_stop()`: Requests service start/stop; production code must check return values.
+- `rb_ai_action_router_set_bindings()`: Validates class-to-action bindings against the active model.
 
 ## 8. VS Code Build, Flash, and Monitor Instructions
 

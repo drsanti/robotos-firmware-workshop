@@ -9,7 +9,7 @@ Connect recognized speech keywords to real LCD, audio chime, and RGB LED actions
 ## 2. Learning Objectives
 
 - Subscribe dynamically to all `RB_AI_ROLE_COMMAND` classes via `rb_ai_on_class_id()`.
-- Trigger synchronized RGB LED (`bsp_led_rgb`), LCD color swatch, and audio chime feedback.
+- Trigger RGB LED (`bsp_led_rgb`), LCD color swatch, and audio chime feedback.
 - Observe utterance gating and cooldown behavior.
 
 ## 3. Supported Boards
@@ -47,11 +47,11 @@ KWS -> rb_ai_on_class_id() -> on_keyword_cb() -> bsp_led_rgb() + LCD swatch + au
 
 ## 9. Expected Hardware Behavior
 
-Speaking `red`, `green`, `blue`, or `off` changes the RGB LED color, updates the large LCD color swatch and `RGB / HITS / AUDIO` mini cards, and plays a brief confirmation tone.
+Recognizing a supported command such as `red`, `green` or `blue` changes the RGB LED color, updates the large LCD color swatch and `RGB / HITS / AUDIO` mini cards, and plays a brief confirmation tone.
 
 ## 10. Runtime Experiments (No Source Edits)
 
-- Say `red`, wait 1 second, then say `green`, `blue`, and `off` while watching both the onboard RGB LED and LCD swatch.
+- Check the active model vocabulary. Say supported color commands with a pause between them and observe the RGB LED, LCD swatch, and hit counter. `off` is only applicable if the active model supports it.
 
 ## 11. Troubleshooting
 

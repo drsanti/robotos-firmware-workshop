@@ -8,9 +8,9 @@ Run on-device 50 Hz IMU preprocessing and quantized INT8 TFLite Micro + ESP-NN c
 
 ## 2. Learning Objectives
 
-- Acquire 50 Hz IMU samples into `rb_imu_ring_t` (`100`-sample / 2 s window).
-- Initialize `rb_ai_t` with a verified `rb_ai_model_package_t` (`imu_demo_models.h`).
-- Inspect full class probability bars and preprocess/inference microsecond timings.
+- Explain the AI service acquisition and windowing pipeline (fallback model: 50 Hz, 100 samples, 200 ms hop).
+- Create `rb_ai_service_t`, load the persisted model or use the trained embedded fallback (`trained_imu_model.h`).
+- Inspect up to four class score bars and preprocess/inference microsecond timings.
 
 ## 3. Supported Boards
 
@@ -23,17 +23,17 @@ Run on-device 50 Hz IMU preprocessing and quantized INT8 TFLite Micro + ESP-NN c
 ## 5. Architecture Diagram
 
 ```text
-bsp_imu_read() @ 50 Hz -> rb_imu_ring_t -> rb_ai_feed_imu() -> TFLM+ESP-NN -> LCD score bars
+IMU -> rb_ai_service_t (acquisition, windowing, inference) -> on_motion_result() -> LCD score bars
 ```
 
 ## 6. Source Code Walkthrough
 
-- `main/main.c` loads the 3-class `imu-demo-3c` INT8 demo package (`idle`, `rotate`, `shake`), snapshots 100-sample windows every 200 ms into `rb_ai_feed_imu()`, and displays winning class + per-class bars + `pre`/`inf` microseconds.
+- `main/main.c` configures the trained `imu-gesture-4c` fallback (`idle`, `shake`, `circle`, `lift`), attempts to load `tflm_models`, subscribes to results, starts the service and displays the active model's scores and latency.
 
 ## 7. SDK API Explanation
 
-- `rb_imu_ring_init() / rb_imu_ring_push() / rb_imu_ring_snapshot()`: Manages monotonic timestamped 6-axis sliding windows.
-- `rb_ai_create() / rb_ai_load_embedded() / rb_ai_feed_imu()`: Runs TFLite Micro + ESP-NN inference asynchronously.
+- `rb_ai_service_create()` / `rb_ai_service_load_partition()` / `rb_ai_service_start()`: Configure, load and run the AI service.
+- `rb_ai_on_result()` / `rb_ai_get_active_package()`: Observe classification results and active model metadata.
 
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
@@ -48,11 +48,11 @@ bsp_imu_read() @ 50 Hz -> rb_imu_ring_t -> rb_ai_feed_imu() -> TFLM+ESP-NN -> LC
 
 ## 9. Expected Hardware Behavior
 
-LCD shows `Class`, confidence percentage, `Pre` / `Inf` latency (us), and 3 live score bars; serial prints `MOTION_INF class=...` every hop.
+LCD shows `Class`, confidence percentage, `Pre` / `Inf` latency (us), and up to four live score bars; serial prints `MOTION_INF class=...` every hop.
 
 ## 10. Runtime Experiments (No Source Edits)
 
-- Note: `imu_demo_models.h` contains deterministic structural demo FlatBuffers to demonstrate the pipeline; see `models/README.md`.
+- Inspect the active model ID in the serial log. If the trained 4-class fallback is active, compare idle, shake, circle and lift. Record actual scores and latency rather than assuming accuracy.
 
 ## 11. Troubleshooting
 

@@ -4,13 +4,13 @@
 
 ## 1. Project Overview
 
-Run standalone on-device keyword spotting (`rb_speech_init(NULL)`) and visualize full probability vectors.
+Run on-device keyword spotting through `rb_ai_service_t` and visualize up to four class score bars plus microphone level.
 
 ## 2. Learning Objectives
 
-- Initialize standalone microphone KWS without any host connection (`node = NULL`).
-- Query active model identity and class metadata via `rb_speech_get_model_identity()` and `rb_speech_get_class_info()`.
-- Forward full `probs_q8` score vectors to `rb_ai_feed_scores()`.
+- Initialize the microphone KWS service without a host connection.
+- Query active model identity and class metadata via `rb_ai_get_active_package()`.
+- Observe classification callbacks, microphone level and speech diagnostics.
 
 ## 3. Supported Boards
 
@@ -23,17 +23,17 @@ Run standalone on-device keyword spotting (`rb_speech_init(NULL)`) and visualize
 ## 5. Architecture Diagram
 
 ```text
-bsp_audio_read() -> rb_speech_feed_pcm() -> DS-CNN KWS -> on_speech_scores() -> rb_ai_feed_scores() -> LCD
+Microphone -> rb_ai_service_t (KWS) -> on_speech_ev() -> LCD and serial diagnostics
 ```
 
 ## 6. Source Code Walkthrough
 
-- `main/main.c` initializes `rb_mic_t` + `rb_speech_init(NULL)`, builds `rb_ai_model_package_t` dynamically from `rb_speech_get_class_info()` (active trained 6-class KWS model: `red, green, blue, off, _silence_, _unknown_`), and renders live bars on the LCD.
+- `main/main.c` creates the KWS service with microphone gain 75, subscribes to results and starts inference, reads active model metadata, and draws up to four class scores and a segmented audio meter.
 
 ## 7. SDK API Explanation
 
-- `rb_speech_init() / rb_speech_feed_pcm() / rb_speech_poll()`: Runs 16 kHz log-mel frontend + DS-CNN KWS locally on MCU.
-- `rb_speech_get_class_info()`: Reads class names and background flag from the active embedded speech model.
+- `rb_ai_service_create()` / `rb_ai_service_start()` / `rb_ai_on_result()`: Configure KWS and observe inference results.
+- `rb_ai_get_active_package()` / `rb_ai_service_get_audio_level()` / `rb_speech_get_snapshot()`: Inspect class metadata, audio level and runtime diagnostics.
 
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
@@ -48,11 +48,11 @@ bsp_audio_read() -> rb_speech_feed_pcm() -> DS-CNN KWS -> on_speech_scores() -> 
 
 ## 9. Expected Hardware Behavior
 
-LCD displays `16 Speech AI`, the top recognized keyword, and live percentage bars for every class in the active model.
+LCD displays `16 Speech AI`, the top recognized keyword, and live percentage bars for up to four classes in the active model.
 
 ## 10. Runtime Experiments (No Source Edits)
 
-- Speak `red`, `green`, `blue`, or `off` clearly near the microphone and observe the corresponding score bar jump.
+- Check the active model ID and class list. Speak supported keywords (e.g. red, green and blue for the verified deployed model) and compare the score bars and audio level.
 
 ## 11. Troubleshooting
 

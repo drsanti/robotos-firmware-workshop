@@ -28,11 +28,11 @@ bsp_imu_read() -> atan2f(pitch, roll) + filtered ax/ay -> large bubble infograph
 
 ## 6. Source Code Walkthrough
 
-- `main/main.c` reads 50 Hz IMU accelerometer/gyro values, renders a large circular bullseye spirit-level bubble (`rbgfx`) in the center, and displays muted `ACC` / `GYRO` (X/Y/Z) and `Pitch` / `Roll` readouts around it.
+- `main/main.c` reads IMU accelerometer/gyro values with a 25 ms loop delay (nominally up to 40 Hz), renders a large circular bullseye spirit-level bubble (`rbgfx`) in the center, and displays muted `ACC` / `GYRO` (X/Y/Z) and `Pitch` / `Roll` readouts around it.
 
 ## 7. SDK API Explanation
 
-- `rb_level_set_accel_mps2()`: Maps `ax, ay` (`m/s^2`) to a clamped `+-1g` spirit-level bubble.
+- `bsp_imu_read()`: Reads acceleration and angular velocity. The application filters acceleration, computes angles with `atan2f()`, clamps the bubble displacement and draws it using `rbgfx`.
 
 ## 8. VS Code Build, Flash, and Monitor Instructions
 

@@ -4,13 +4,13 @@
 
 ## 1. Project Overview
 
-Stream canonical typed AI recognition events (`'RBAE'` on `0x70`) from MCU to a real host subscriber.
+Stream canonical protobuf AI classification results (`RSP_MSG_ML_EVENT` on `0x2E`) from MCU to a real host subscriber.
 
 ## 2. Learning Objectives
 
 - Combine capability-aware on-device AI (`ws28p` IMU or `es3c28p` Speech) with `rb_pub_t`.
-- Encode canonical `rb_ai_wire_event_t` packets (`magic='RBAE'`, modality, kind, class, score, `infer_us`).
-- Decode actual recognition events on the host using `tools/host_event_monitor.py`.
+- Encode a canonical protobuf envelope with `rb_ai_proto_encode_envelope()` (classification event metadata and timing).
+- Decode actual classification results on the host using `tools/host_event_monitor.py`.
 
 ## 3. Supported Boards
 
@@ -23,16 +23,17 @@ Stream canonical typed AI recognition events (`'RBAE'` on `0x70`) from MCU to a 
 ## 5. Architecture Diagram
 
 ```text
-On-device AI (IMU/KWS) -> on_ai_publish() -> rb_publish(0x70) + rb_log() -> host_event_monitor.py
+On-device AI (IMU/KWS) -> on_ai_publish() -> rb_ai_proto_encode_envelope() -> rb_publish(0x2E) + rb_log() -> host_event_monitor.py
 ```
 
 ## 6. Source Code Walkthrough
 
-- `main/main.c` runs real on-device Motion AI (WS28P) or Speech AI (ES3C28P) and publishes every `rb_ai_event_t` on topic `0x70` plus an `rb_log` summary while updating the LCD counter.
+- `main/main.c` runs real on-device Motion AI (WS28P) or Speech AI (ES3C28P) and subscribes to AI results, encodes each event into a bounded protobuf buffer, attempts publication on `0x2E`, logs a summary and updates the LCD. The counter records encoded publish attempts, not confirmed host delivery.
 
 ## 7. SDK API Explanation
 
-- `rb_publish(&g_ai_pub, &pkt, sizeof(pkt))`: Publishes typed AI event structs over COBS serial.
+- `rb_ai_proto_encode_envelope()`: Encodes the canonical event envelope.
+- `rb_publish(&g_ai_pub, env_buf, (uint16_t)env_len)`: Publishes encoded bytes over framed serial.
 
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
