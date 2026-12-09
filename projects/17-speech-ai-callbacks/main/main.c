@@ -65,6 +65,10 @@ static void audio_task(void *arg) {
                 }
                 (void)bsp_audio_write(pcm, 256);
             }
+            memset(pcm, 0, sizeof(pcm));
+            for (int b = 0; b < 6; b++) {
+                (void)bsp_audio_write(pcm, 256);
+            }
         }
         vTaskDelay(pdMS_TO_TICKS(20));
     }
