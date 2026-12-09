@@ -128,6 +128,9 @@ static void swap_to(int idx) {
         else if (idx == 2) rb_label_set_text(&g_classes_lbl, "Classes: idle(BG), rotate, shake");
         else rb_label_set_text(&g_classes_lbl, "Classes: idle,rotate,shake,walk,run");
         printf("SWAP_OK model=%s classes=%u\n", pkg.model_id, (unsigned)pkg.class_count);
+    } else {
+        printf("SWAP_FAIL idx=%d rc=0x%x\n", idx, (unsigned)rc);
+        rb_label_printf(&g_info, "Load fail idx=%d (0x%x)", idx, (unsigned)rc);
     }
 }
 
@@ -179,7 +182,7 @@ void app_main(void) {
     bsp_init();
 
     rb_display_t disp;
-    if (rb_display_open(&disp) != 0) return;
+    if (rb_display_open(&disp) != 0) { printf("DISPLAY_OPEN_FAIL\n"); return; }
 
     rb_screen_t scr;
     rb_layout_t root, btn_row;
@@ -228,9 +231,13 @@ void app_main(void) {
         .arena = g_arena, .arena_bytes = sizeof(g_arena), .async_dispatch = true,
     };
     rb_ai_sub_t *sub = NULL;
-    if (rb_ai_create(&cfg, &g_ai) != ESP_OK) return;
+    esp_err_t err = rb_ai_create(&cfg, &g_ai);
+    if (err != ESP_OK) { printf("AI_CREATE_FAIL 0x%x\n", (unsigned)err); return; }
     swap_to(0);
-    if (rb_ai_on_result(g_ai, on_ev, NULL, &sub) != ESP_OK || rb_ai_start(g_ai) != ESP_OK) return;
+    err = rb_ai_on_result(g_ai, on_ev, NULL, &sub);
+    if (err != ESP_OK) { printf("AI_ON_RESULT_FAIL 0x%x\n", (unsigned)err); return; }
+    err = rb_ai_start(g_ai);
+    if (err != ESP_OK) { printf("AI_START_FAIL 0x%x\n", (unsigned)err); return; }
     xTaskCreate(imu_acq_task, "imu_acq", 8192, NULL, 6, NULL);
 
     uint32_t tick = 0;
