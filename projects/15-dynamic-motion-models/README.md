@@ -2,12 +2,12 @@
 
 ## 1. Project Overview
 
-Hot-swap 2-class (no background), 3-class, and 5-class INT8 models via touch UI without editing code.
+Hot-swap 4 embedded INT8 IMU models (`4c` real trained model by default, plus `2c` no-background, `3c`, and `5c` demonstration models) via touch UI without editing code.
 
 ## 2. Learning Objectives
 
-- Load models with 2 (`rotate, shake`), 3 (`idle, rotate, shake`), and 5 (`idle, rotate, shake, walk, run`) classes dynamically.
-- Perform transactional replacement with `rb_ai_load_embedded()` and verify active model preservation when an invalid model fails validation (`TestBad`).
+- Boot with the real trained 4-class model (`imu-gesture-4c`: `idle, shake, circle, lift`) and hot-swap between 2 (`rotate, shake`), 3 (`idle, rotate, shake`), and 5 (`idle, rotate, shake, walk, run`) demonstration models dynamically.
+- Perform transactional replacement with `rb_ai_load_embedded()` and verify active model preservation when an invalid model fails validation (`Bad`).
 - Understand why 2-class no-background softmax cannot reject unknown inputs.
 
 ## 3. Supported Boards
@@ -21,12 +21,15 @@ Hot-swap 2-class (no background), 3-class, and 5-class INT8 models via touch UI 
 ## 5. Architecture Diagram
 
 ```text
-Touch [2c | 3c | 5c | TestBad] -> rb_ai_load_embedded() -> generation++ (or reject & preserve active)
+Touch [4c | 2c | 3c | 5c | Bad] -> rb_ai_load_embedded() -> generation++ (or reject & preserve active)
 ```
 
 ## 6. Source Code Walkthrough
 
-- `main/main.c` provides 4 touch buttons (`2c`, `3c`, `5c`, `TestBad`). Tapping `2c/3c/5c` swaps the active TFLM model live and increments `ev.generation`. Tapping `TestBad` feeds garbage bytes and verifies the active model continues uninterrupted.
+- `main/main.c` embeds 4 models in flash (`4c` real trained model from `trained_imu_model.h`, plus `2c`, `3c`, and `5c` structure-demo models from `imu_demo_models.h`) and provides 5 touch buttons (`4c`, `2c`, `3c`, `5c`, `Bad`).
+- Tapping `4c/2c/3c/5c` swaps the active TFLM model live and increments `ev.generation`.
+- The inference result label changes color per detected class (`idle`=gray, `shake`=red, `circle`/`rotate`=blue, `lift`/`walk`=green, `run`=yellow/orange).
+- Tapping `Bad` feeds garbage bytes and verifies the active model continues uninterrupted.
 
 ## 7. SDK API Explanation
 
@@ -45,11 +48,11 @@ Touch [2c | 3c | 5c | TestBad] -> rb_ai_load_embedded() -> generation++ (or reje
 
 ## 9. Expected Hardware Behavior
 
-Tapping `2c`, `3c`, or `5c` updates the active model ID, class list, and generation counter immediately. Tapping `TestBad` prints `Bad model rejected` while inference keeps running.
+On boot, `4c` (`imu-gesture-4c`) is active so you can test real `idle`, `shake`, `circle`, and `lift` gestures immediately with color-coded result text. Tapping `2c`, `3c`, `5c`, or `4c` updates the active model ID, class list, and generation counter immediately (`2c`/`3c`/`5c` are class-structure demo models). Tapping `Bad` prints `Bad model rejected` while inference keeps running.
 
 ## 10. Runtime Experiments (No Source Edits)
 
-- Tap `2c` -> `5c` -> `TestBad` -> `3c` and watch `Gen` increment only on valid swaps.
+- Perform real gestures (`idle`, `shake`, `circle`, `lift`) on `4c`, then tap `2c` -> `5c` -> `Bad` -> `4c` and watch `Gen` increment only on valid swaps.
 
 ## 11. Troubleshooting
 
