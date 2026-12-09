@@ -144,14 +144,14 @@ void app_main(void) {
         if (has_gfx && (tick % 10u) == 0u) {
             uint16_t badge = color_for_event(g_last_lbl, g_last_idx);
             rbgfx_fill(&gfx, RBGFX_BLACK);
-            rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
-            rbgfx_text_scaled(&gfx, 12, 15, "20 AI Telemetry", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+            rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
+            rbgfx_text_scaled(&gfx, 16, 9, "20 AI Telemetry", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
             rbgfx_text_fmt(&gfx, 14, 52, RBGFX_CYAN, RBGFX_BLACK, "Board: %s (%s)",
                            bsp_hw_model(), use_imu ? "IMU" : (use_mic ? "MIC" : "NONE"));
             rbgfx_fill_round_rect(&gfx, 14, 76, disp->res.width - 28, 44, 8, badge);
             char ev_txt[48];
             snprintf(ev_txt, sizeof(ev_txt), "%s (%.0f%%)", g_last_lbl, (double)(g_last_score * 100.0f));
-            rbgfx_text_scaled(&gfx, 24, 90, ev_txt, RBGFX_WHITE, badge, 2);
+            rbgfx_text_scaled(&gfx, 24, 82, ev_txt, RBGFX_WHITE, badge, 2);
             rbgfx_text_fmt(&gfx, 14, 134, RBGFX_WHITE, RBGFX_BLACK, "Published : %lu (0x2E)", (unsigned long)g_pub_cnt);
             rbgfx_text(&gfx, 14, 164, "Decode with tools/host_event_monitor.py", RBGFX_GRAY, RBGFX_BLACK);
             bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();

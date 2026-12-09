@@ -99,8 +99,8 @@ void app_main(void) {
 
     if (has_gfx) {
         rbgfx_fill(&gfx, RBGFX_BLACK);
-        rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
-        rbgfx_text_scaled(&gfx, 14, 15, "13 Motion AI", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+        rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
+        rbgfx_text_scaled(&gfx, 16, 9, "13 Motion AI", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
         bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
     }
 

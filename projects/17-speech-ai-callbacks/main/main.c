@@ -115,10 +115,10 @@ void app_main(void) {
         if (has_gfx) {
             uint16_t swatch = RBGFX_RGB(g_r ? 220 : 20, g_g ? 220 : 20, g_b ? 220 : 20);
             rbgfx_fill(&gfx, RBGFX_BLACK);
-            rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
-            rbgfx_text_scaled(&gfx, 12, 15, "17 Speech Callbacks", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+            rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
+            rbgfx_text_scaled(&gfx, 16, 9, "17 Speech CB", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
             rbgfx_fill_round_rect(&gfx, 16, 56, disp->res.width - 32, 70, 10, swatch);
-            rbgfx_text_scaled(&gfx, 28, 80, g_last_cmd, RBGFX_WHITE, swatch, 2);
+            rbgfx_text_scaled(&gfx, 28, 75, g_last_cmd, RBGFX_WHITE, swatch, 2);
             rbgfx_text_fmt(&gfx, 16, 146, RBGFX_CYAN, RBGFX_BLACK,
                            "RGB=(%u,%u,%u)  Hits=%lu", (unsigned)g_r, (unsigned)g_g, (unsigned)g_b, (unsigned long)g_hits);
             rbgfx_text(&gfx, 16, 174, "Speak a trained keyword (red/green/blue/off)", RBGFX_GRAY, RBGFX_BLACK);

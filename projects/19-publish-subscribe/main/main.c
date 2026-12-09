@@ -92,15 +92,15 @@ void app_main(void) {
             if (has_gfx) {
                 uint16_t rx_bg = g_led_on ? RBGFX_RGB(28, 124, 62) : RBGFX_RGB(42, 46, 54);
                 rbgfx_fill(&gfx, RBGFX_BLACK);
-                rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
-                rbgfx_text_scaled(&gfx, 12, 15, "19 Pub/Sub Node", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+                rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
+                rbgfx_text_scaled(&gfx, 16, 9, "19 Pub/Sub Node", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
                 rbgfx_fill_round_rect(&gfx, 12, 50, disp->res.width - 24, 58, 8, RBGFX_RGB(20, 44, 72));
                 rbgfx_text_fmt(&gfx, 22, 58, RBGFX_CYAN, RBGFX_RGB(20, 44, 72),
                                "TX Telemetry (0x61)  seq=%lu", (unsigned long)seq);
                 rbgfx_text_fmt(&gfx, 22, 82, RBGFX_WHITE, RBGFX_RGB(20, 44, 72),
                                "Metric: %.2f   Heap: %luK", (double)metric, bsp_free_heap() / 1024ul);
                 rbgfx_fill_round_rect(&gfx, 12, 118, disp->res.width - 24, 52, 8, rx_bg);
-                rbgfx_text_scaled(&gfx, 22, 134, g_led_on ? "RX CMD: LED ON" : "RX CMD: LED OFF",
+                rbgfx_text_scaled(&gfx, 22, 128, g_led_on ? "RX CMD: LED ON" : "RX CMD: LED OFF",
                                   RBGFX_WHITE, rx_bg, 2);
                 rbgfx_text_fmt(&gfx, 14, 184, RBGFX_GRAY, RBGFX_BLACK,
                                "Host cmds: %lu  |  host_event_monitor.py", (unsigned long)g_cmd_rx);

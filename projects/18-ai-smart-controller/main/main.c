@@ -160,10 +160,10 @@ void app_main(void) {
             uint16_t badge_bg = g_armed ? RBGFX_RGB(28, 138, 68) : RBGFX_RGB(184, 44, 44);
             uint16_t card_bg = g_armed ? g_act_bg : RBGFX_RGB(56, 32, 36);
             rbgfx_fill(&gfx, RBGFX_BLACK);
-            rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
-            rbgfx_text_scaled(&gfx, 14, 15, "18 Controller", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
-            rbgfx_fill_round_rect(&gfx, disp->res.width - 86, 13, 72, 24, 5, badge_bg);
-            rbgfx_text(&gfx, disp->res.width - 78, 21, g_armed ? "ARMED" : "DISARM", RBGFX_WHITE, badge_bg);
+            rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
+            rbgfx_text_scaled(&gfx, 16, 9, "18 Controller", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+            rbgfx_fill_round_rect(&gfx, disp->res.width - 86, 12, 72, 26, 5, badge_bg);
+            rbgfx_text(&gfx, disp->res.width - 74, 17, g_armed ? "ARMED" : "DISARM", RBGFX_WHITE, badge_bg);
 
             rbgfx_text_fmt(&gfx, 12, 48, RBGFX_CYAN, RBGFX_BLACK,
                            "Board: %s (%s)  |  Triggers: %lu",
@@ -171,7 +171,7 @@ void app_main(void) {
                            (unsigned long)g_triggers);
 
             rbgfx_fill_round_rect(&gfx, 10, 68, disp->res.width - 20, 104, 8, card_bg);
-            rbgfx_text_scaled(&gfx, 24, 90, g_armed ? g_last_act : "DISARMED", RBGFX_WHITE, card_bg, 2);
+            rbgfx_text_scaled(&gfx, 24, 80, g_armed ? g_last_act : "DISARMED", RBGFX_WHITE, card_bg, 2);
             rbgfx_text(&gfx, 24, 128,
                        use_mic ? "Speak: red / green / blue" : "Gesture: shake / circle / lift",
                        RBGFX_WHITE, card_bg);
@@ -179,7 +179,7 @@ void app_main(void) {
 
             uint16_t btn_bg = g_armed ? RBGFX_RGB(184, 44, 44) : RBGFX_RGB(28, 138, 68);
             rbgfx_fill_round_rect(&gfx, 16, 184, disp->res.width - 32, 44, 8, btn_bg);
-            rbgfx_text_scaled(&gfx, g_armed ? 72 : 48, 196,
+            rbgfx_text_scaled(&gfx, g_armed ? 88 : 112, 190,
                               g_armed ? "DISARM AI" : "ARM AI", RBGFX_WHITE, btn_bg, 2);
 
             bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();

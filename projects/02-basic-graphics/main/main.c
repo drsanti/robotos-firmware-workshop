@@ -42,8 +42,8 @@ void app_main(void) {
     }
 
     /* Header banner */
-    rbgfx_fill_round_rect(&gfx, 8, 8, w - 16, 34, 6, RBGFX_RGB(28, 56, 94));
-    rbgfx_text_scaled(&gfx, 16, 15, "02 Basic Graphics", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+    rbgfx_fill_round_rect(&gfx, 8, 6, w - 16, 38, 6, RBGFX_RGB(28, 56, 94));
+    rbgfx_text_scaled(&gfx, 16, 9, "02 Basic Graphics", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
 
     /* Geometric primitives */
     rbgfx_fill_rect(&gfx, 16, 56, 72, 54, RBGFX_RED);

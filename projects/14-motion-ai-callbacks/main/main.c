@@ -182,11 +182,11 @@ void app_main(void) {
                 else                  { hero_bg = RBGFX_RGB(34, 148, 70);  hero_txt = "LIFT!";   }
             }
             rbgfx_fill(&gfx, RBGFX_BLACK);
-            rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
-            rbgfx_text_scaled(&gfx, 16, 15, "14 Motion CB", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+            rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
+            rbgfx_text_scaled(&gfx, 16, 9, "14 Motion CB", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
 
             rbgfx_fill_round_rect(&gfx, 8, 48, disp->res.width - 16, 58, 8, hero_bg);
-            rbgfx_text_scaled(&gfx, 22, 56, hero_txt, RBGFX_WHITE, hero_bg, 2);
+            rbgfx_text_scaled(&gfx, 22, 52, hero_txt, RBGFX_WHITE, hero_bg, 2);
             rbgfx_text_fmt(&gfx, 22, 86, RBGFX_WHITE, hero_bg,
                            total ? "Last infer: %lu us (ONE_SHOT)" : "Move: Shake / Circle / Lift",
                            (unsigned long)g_last_inf_us);
@@ -206,7 +206,7 @@ void app_main(void) {
 
             uint16_t btn_bg = RBGFX_RGB(28, 138, 68);
             rbgfx_fill_round_rect(&gfx, 16, 186, disp->res.width - 32, 42, 8, btn_bg);
-            rbgfx_text_scaled(&gfx, 48, 198, "REARM ONE-SHOT", RBGFX_WHITE, btn_bg, 2);
+            rbgfx_text_scaled(&gfx, 48, 191, "REARM ONE-SHOT", RBGFX_WHITE, btn_bg, 2);
 
             bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
         }

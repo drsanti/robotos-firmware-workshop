@@ -44,8 +44,8 @@ void app_main(void) {
 
     if (has_gfx) {
         rbgfx_fill(&gfx, RBGFX_BLACK);
-        rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 36, 6, RBGFX_RGB(28, 56, 94));
-        rbgfx_text_scaled(&gfx, 18, 16, "Hello ROBOTOS!", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+        rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
+        rbgfx_text_scaled(&gfx, 18, 9, "Hello ROBOTOS!", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
 
         rbgfx_fill_round_rect(&gfx, 8, 52, disp->res.width - 16, 96, 8, RBGFX_RGB(24, 28, 36));
         rbgfx_text_fmt(&gfx, 18, 62, RBGFX_CYAN, RBGFX_RGB(24, 28, 36), "Board   : %s", board);

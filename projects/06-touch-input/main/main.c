@@ -35,8 +35,8 @@ void app_main(void) {
     const uint16_t w = disp->res.width;
     const uint16_t h = disp->res.height;
     rbgfx_fill(&gfx, RBGFX_BLACK);
-    rbgfx_fill_round_rect(&gfx, 8, 8, w - 16, 34, 6, RBGFX_RGB(28, 56, 94));
-    rbgfx_text_scaled(&gfx, 16, 15, "06 Touch Input", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+    rbgfx_fill_round_rect(&gfx, 8, 6, w - 16, 38, 6, RBGFX_RGB(28, 56, 94));
+    rbgfx_text_scaled(&gfx, 16, 9, "06 Touch Input", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
     rbgfx_text(&gfx, 14, 48, "Touch anywhere to draw & inspect X/Y", RBGFX_GRAY, RBGFX_BLACK);
     bsp_display_lock();
     rbgfx_flush(&gfx);

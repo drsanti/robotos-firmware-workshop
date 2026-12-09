@@ -85,14 +85,14 @@ void app_main(void) {
             dirty = 0;
             int active = (debounced != 0u) || touch_prev;
             rbgfx_fill(&gfx, RBGFX_BLACK);
-            rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
-            rbgfx_text_scaled(&gfx, 16, 15, "03 Button Input", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+            rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
+            rbgfx_text_scaled(&gfx, 16, 9, "03 Button Input", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
 
             rbgfx_text_fmt(&gfx, 14, 56, RBGFX_CYAN, RBGFX_BLACK,
                            "Board: %s  HW Btn: %s", bsp_hw_model(), has_btn ? "YES" : "TOUCH");
             rbgfx_fill_round_rect(&gfx, 14, 82, 292, 46, 8,
                                   active ? RBGFX_GREEN : RBGFX_RGB(48, 52, 60));
-            rbgfx_text_scaled(&gfx, 76, 96, active ? "PRESSED" : "RELEASED",
+            rbgfx_text_scaled(&gfx, active ? 104 : 96, 89, active ? "PRESSED" : "RELEASED",
                               active ? RBGFX_BLACK : RBGFX_WHITE,
                               active ? RBGFX_GREEN : RBGFX_RGB(48, 52, 60), 2);
 
