@@ -58,6 +58,10 @@ esp_err_t rb_ai_service_start(rb_ai_service_t *svc);
 /* Stop sensor acquisition and inference cleanly. */
 esp_err_t rb_ai_service_stop(rb_ai_service_t *svc);
 
+/* Get latest microphone level (dBFS in [-96..0] and normalized peak [0..1]) for VU meters. */
+esp_err_t rb_ai_service_get_audio_level(const rb_ai_service_t *svc,
+                                        float *out_dbfs, float *out_peak);
+
 #ifdef __cplusplus
 }
 #endif

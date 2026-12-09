@@ -255,7 +255,7 @@ size_t bsp_audio_read(int16_t *pcm, size_t frames) {
     /* short timeout — the caller runs on a periodic task and must
      * never stall; a slow read is a dropped block, not a hang */
     if (i2s_channel_read(s_i2s_rx, pcm, frames * 4, &got,
-                         pdMS_TO_TICKS(4)) != ESP_OK) {
+                         pdMS_TO_TICKS(25)) != ESP_OK) {
         return 0;
     }
     return got / 4;

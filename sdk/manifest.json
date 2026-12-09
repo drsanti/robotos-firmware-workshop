@@ -1,7 +1,7 @@
 {
   "sdk_version": "0.4.1-rc1",
   "abi_version": "0x00010000",
-  "source_sha": "6a9e6fb18747878e70133d3048f6eedce78c778c",
+  "source_sha": "37f93f8437a69883cf0aa86531f634c151168045",
   "target": "esp32s3",
   "supported_boards": [
     "es3c28p",
@@ -322,8 +322,8 @@
       "bytes": 1061
     },
     "include/firmware-esp32-s3-dev/ai/robotos_ai_service.h": {
-      "sha256": "f273e97d888d5d25ab55e490423508cf5aff0773f9d366ecad59ed2b48e49b42",
-      "bytes": 2812
+      "sha256": "fea1ddcf74555458baa920cc214ef1b46a942d5c95139285cffbc83c41ba7430",
+      "bytes": 3051
     },
     "include/firmware-esp32-s3-dev/ai/robotos_imu.h": {
       "sha256": "22133adb3a6fb60002def6fad9bb5c4a3ca84221720683c7f2cd264ce4c62abc",
@@ -662,8 +662,8 @@
       "bytes": 59685176
     },
     "lib/librobotos_ai.a": {
-      "sha256": "bd8672e614304ea914d26657c3524317e35321581c4d12f4c8e5e699a4e02d37",
-      "bytes": 376174
+      "sha256": "bca29f2b6aa90978108b75a909fd5efc3779c4b08eac20fcdceb0f8466ccb5d4",
+      "bytes": 381432
     },
     "lib/librobotos_fw.a": {
       "sha256": "d28a59e75fec4c185175b35884dfbea3868b5b6902f02aadbb4a491df5968df0",
@@ -726,8 +726,8 @@
       "bytes": 817
     },
     "ports/boards/es3c28p/es8311.c": {
-      "sha256": "bbc2ece57f793d88bb3c1776ca7a185c522696fc423fd7fb7e2b71c76f6f3f61",
-      "bytes": 9736
+      "sha256": "85541bcef812bc7f162c877f89558bdd4e18ee6fe4ea63073429abb0d9aa10e9",
+      "bytes": 9737
     },
     "ports/boards/es3c28p/ft6336.c": {
       "sha256": "e2e158a85b422b34221642c637c3f211831690d2fe7770339ee8b9ff33c8f5f8",
