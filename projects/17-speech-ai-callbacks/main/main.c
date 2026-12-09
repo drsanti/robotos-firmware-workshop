@@ -113,15 +113,28 @@ void app_main(void) {
 
     while (1) {
         if (has_gfx) {
-            uint16_t swatch = RBGFX_RGB(g_r ? 220 : 20, g_g ? 220 : 20, g_b ? 220 : 20);
+            uint16_t swatch = RBGFX_RGB(g_r ? 200 : 28, g_g ? 180 : 34, g_b ? 220 : 44);
+            uint16_t mini_bg = RBGFX_RGB(22, 28, 38);
+            uint16_t muted   = RBGFX_RGB(130, 140, 155);
             rbgfx_fill(&gfx, RBGFX_BLACK);
-            rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
-            rbgfx_text_scaled(&gfx, 16, 9, "17 Speech CB", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
-            rbgfx_fill_round_rect(&gfx, 16, 56, disp->res.width - 32, 70, 10, swatch);
-            rbgfx_text_scaled(&gfx, 28, 75, g_last_cmd, RBGFX_WHITE, swatch, 2);
-            rbgfx_text_fmt(&gfx, 16, 146, RBGFX_CYAN, RBGFX_BLACK,
-                           "RGB=(%u,%u,%u)  Hits=%lu", (unsigned)g_r, (unsigned)g_g, (unsigned)g_b, (unsigned long)g_hits);
-            rbgfx_text(&gfx, 16, 174, "Speak a trained keyword (red/green/blue/off)", RBGFX_GRAY, RBGFX_BLACK);
+            rbgfx_text(&gfx, 10, 4, "17 Speech Callbacks", RBGFX_GRAY, RBGFX_BLACK);
+            rbgfx_text(&gfx, 254, 4, "RGB LED", muted, RBGFX_BLACK);
+
+            rbgfx_fill_round_rect(&gfx, 8, 24, disp->res.width - 16, 120, 10, swatch);
+            rbgfx_text_scaled(&gfx, 24, 56, g_last_cmd, RBGFX_WHITE, swatch, 2);
+            rbgfx_text(&gfx, 24, 104, "Speak: red / green / blue", RBGFX_WHITE, swatch);
+
+            const char *lbls[3] = { "RGB", "HITS", "AUDIO" };
+            uint16_t cols[3] = { RBGFX_CYAN, RBGFX_GREEN, RBGFX_YELLOW };
+            for (int i = 0; i < 3; i++) {
+                uint16_t cx = (uint16_t)(8 + i * 104);
+                rbgfx_fill_round_rect(&gfx, cx, 152, 96, 78, 6, mini_bg);
+                rbgfx_fill_rect(&gfx, cx + 4, 152, 88, 4, cols[i]);
+                rbgfx_text(&gfx, cx + 10, 164, lbls[i], muted, mini_bg);
+                if (i == 0)      rbgfx_text_fmt(&gfx, cx + 10, 190, RBGFX_WHITE, mini_bg, "%u,%u,%u", (unsigned)g_r, (unsigned)g_g, (unsigned)g_b);
+                else if (i == 1) rbgfx_text_fmt(&gfx, cx + 10, 190, RBGFX_WHITE, mini_bg, "%lu", (unsigned long)g_hits);
+                else             rbgfx_text(&gfx, cx + 10, 190, "880 Hz", RBGFX_WHITE, mini_bg);
+            }
             bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
         }
         vTaskDelay(pdMS_TO_TICKS(100));

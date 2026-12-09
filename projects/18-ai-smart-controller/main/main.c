@@ -159,23 +159,23 @@ void app_main(void) {
         if (has_gfx && (tick % 8u) == 0u) {
             uint16_t badge_bg = g_armed ? RBGFX_RGB(28, 138, 68) : RBGFX_RGB(184, 44, 44);
             uint16_t card_bg = g_armed ? g_act_bg : RBGFX_RGB(56, 32, 36);
+            uint16_t muted   = RBGFX_RGB(130, 140, 155);
             rbgfx_fill(&gfx, RBGFX_BLACK);
-            rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
-            rbgfx_text_scaled(&gfx, 16, 9, "18 Controller", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
-            rbgfx_fill_round_rect(&gfx, disp->res.width - 86, 12, 72, 26, 5, badge_bg);
-            rbgfx_text(&gfx, disp->res.width - 74, 17, g_armed ? "ARMED" : "DISARM", RBGFX_WHITE, badge_bg);
+            rbgfx_text(&gfx, 10, 4, "18 Smart Controller", RBGFX_GRAY, RBGFX_BLACK);
+            rbgfx_fill_round_rect(&gfx, disp->res.width - 78, 2, 70, 20, 4, badge_bg);
+            rbgfx_text(&gfx, disp->res.width - 66, 4, g_armed ? "ARMED" : "DISARM", RBGFX_WHITE, badge_bg);
 
-            rbgfx_text_fmt(&gfx, 12, 48, RBGFX_CYAN, RBGFX_BLACK,
-                           "Board: %s (%s)  |  Triggers: %lu",
+            rbgfx_text_fmt(&gfx, 10, 26, muted, RBGFX_BLACK,
+                           "%s (%s)  |  Triggers: %lu",
                            bsp_hw_model(), use_imu ? "IMU" : (use_mic ? "MIC" : "NONE"),
                            (unsigned long)g_triggers);
 
-            rbgfx_fill_round_rect(&gfx, 10, 68, disp->res.width - 20, 104, 8, card_bg);
-            rbgfx_text_scaled(&gfx, 24, 80, g_armed ? g_last_act : "DISARMED", RBGFX_WHITE, card_bg, 2);
-            rbgfx_text(&gfx, 24, 128,
+            rbgfx_fill_round_rect(&gfx, 8, 48, disp->res.width - 16, 126, 8, card_bg);
+            rbgfx_text_scaled(&gfx, 24, 72, g_armed ? g_last_act : "DISARMED", RBGFX_WHITE, card_bg, 2);
+            rbgfx_text(&gfx, 24, 118,
                        use_mic ? "Speak: red / green / blue" : "Gesture: shake / circle / lift",
                        RBGFX_WHITE, card_bg);
-            rbgfx_text(&gfx, 24, 148, "Action Router -> RGB LED & LCD", RBGFX_GRAY, card_bg);
+            rbgfx_text(&gfx, 24, 140, "Action Router -> RGB LED & LCD", RBGFX_GRAY, card_bg);
 
             uint16_t btn_bg = g_armed ? RBGFX_RGB(184, 44, 44) : RBGFX_RGB(28, 138, 68);
             rbgfx_fill_round_rect(&gfx, 16, 184, disp->res.width - 32, 44, 8, btn_bg);

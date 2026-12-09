@@ -97,46 +97,57 @@ void app_main(void) {
     printf("13-motion-ai-inference started (board=%s model=%s classes=%u)\n",
            bsp_hw_model(), g_active_pkg.model_id, (unsigned)g_active_pkg.class_count);
 
-    if (has_gfx) {
-        rbgfx_fill(&gfx, RBGFX_BLACK);
-        rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
-        rbgfx_text_scaled(&gfx, 16, 9, "13 Motion AI", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
-        bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
-    }
-
     while (1) {
         if (has_gfx) {
-            rbgfx_fill_rect(&gfx, 0, 48, disp->res.width, disp->res.height - 48, RBGFX_BLACK);
+            uint16_t card_bg = RBGFX_RGB(16, 22, 32);
+            uint16_t muted   = RBGFX_RGB(130, 140, 155);
+            rbgfx_fill(&gfx, RBGFX_BLACK);
+            rbgfx_text(&gfx, 10, 4, "13 Motion AI", RBGFX_GRAY, RBGFX_BLACK);
+            rbgfx_text(&gfx, 222, 4, "50Hz  INT8", muted, RBGFX_BLACK);
+
             if (g_has_ev) {
                 rb_ai_event_t ev = g_last_ev;
-                rbgfx_text_fmt(&gfx, 12, 52, RBGFX_CYAN, RBGFX_BLACK,
-                               "Class: %-10s (%.1f%%)", ev.class_name, (double)(ev.score * 100.0f));
-                rbgfx_text_fmt(&gfx, 12, 72, RBGFX_GRAY, RBGFX_BLACK,
-                               "Pre: %lu us  Inf: %lu us",
+                uint16_t hero_bg = (strcmp(ev.class_id, "shake") == 0) ? RBGFX_RGB(184, 44, 44)
+                                 : (strcmp(ev.class_id, "circle") == 0) ? RBGFX_RGB(38, 112, 210)
+                                 : (strcmp(ev.class_id, "lift") == 0) ? RBGFX_RGB(34, 148, 70)
+                                 : RBGFX_RGB(36, 44, 58);
+                rbgfx_fill_round_rect(&gfx, 8, 24, disp->res.width - 16, 60, 8, hero_bg);
+                char hdr[32];
+                snprintf(hdr, sizeof(hdr), "%.10s (%.0f%%)", ev.class_name, (double)(ev.score * 100.0f));
+                rbgfx_text_scaled(&gfx, 18, 28, hdr, RBGFX_WHITE, hero_bg, 2);
+                rbgfx_text_fmt(&gfx, 18, 64, RBGFX_WHITE, hero_bg,
+                               "Pre: %lu us   Inf: %lu us",
                                (unsigned long)ev.preprocess_us, (unsigned long)ev.infer_us);
+
+                rbgfx_fill_round_rect(&gfx, 8, 92, disp->res.width - 16, 140, 8, card_bg);
                 for (uint8_t i = 0; i < ev.class_count && i < 4; i++) {
-                    int y = 100 + i * 32;
-                    uint16_t bar_w = (uint16_t)(ev.scores[i] * 180.0f);
+                    int y = 102 + i * 32;
+                    uint16_t bar_w = (uint16_t)(ev.scores[i] * 176.0f);
                     const char *lbl = g_active_pkg.classes[i].display_label[0]
                                           ? g_active_pkg.classes[i].display_label
                                           : g_active_pkg.classes[i].name;
-                    rbgfx_text_fmt(&gfx, 12, y, RBGFX_WHITE, RBGFX_BLACK, "%-8.8s %3.0f%%",
-                                   lbl, (double)(ev.scores[i] * 100.0f));
-                    rbgfx_fill_rect(&gfx, 122, y + 2, 180, 14, RBGFX_RGB(40, 44, 52));
-                    if (bar_w > 0) {
-                        rbgfx_fill_rect(&gfx, 122, y + 2, bar_w, 14,
-                                        (i == ev.tensor_index) ? RBGFX_GREEN : RBGFX_CYAN);
+                    rbgfx_text_fmt(&gfx, 16, y, (i == ev.tensor_index) ? RBGFX_WHITE : muted, card_bg,
+                                   "%-7.7s %3.0f%%", lbl, (double)(ev.scores[i] * 100.0f));
+                    rbgfx_fill_round_rect(&gfx, 124, y + 1, 176, 14, 4, RBGFX_RGB(34, 40, 52));
+                    if (bar_w > 4) {
+                        rbgfx_fill_round_rect(&gfx, 124, y + 1, bar_w, 14, 4,
+                                              (i == ev.tensor_index) ? RBGFX_GREEN : RBGFX_CYAN);
                     }
                 }
             } else {
-                rbgfx_text(&gfx, 12, 52, "Collecting 100-sample IMU window...", RBGFX_YELLOW, RBGFX_BLACK);
+                uint16_t wait_bg = RBGFX_RGB(36, 44, 58);
+                rbgfx_fill_round_rect(&gfx, 8, 24, disp->res.width - 16, 60, 8, wait_bg);
+                rbgfx_text_scaled(&gfx, 18, 28, "COLLECTING", RBGFX_WHITE, wait_bg, 2);
+                rbgfx_text(&gfx, 18, 64, "100-sample IMU window (2.0 s)", RBGFX_GRAY, wait_bg);
+
+                rbgfx_fill_round_rect(&gfx, 8, 92, disp->res.width - 16, 140, 8, card_bg);
                 for (uint8_t i = 0; i < g_active_pkg.class_count && i < 4; i++) {
-                    int y = 100 + i * 32;
+                    int y = 102 + i * 32;
                     const char *lbl = g_active_pkg.classes[i].display_label[0]
                                           ? g_active_pkg.classes[i].display_label
                                           : g_active_pkg.classes[i].name;
-                    rbgfx_text_fmt(&gfx, 12, y, RBGFX_GRAY, RBGFX_BLACK, "%-8.8s   0%%", lbl);
-                    rbgfx_fill_rect(&gfx, 122, y + 2, 180, 14, RBGFX_RGB(60, 64, 72));
+                    rbgfx_text_fmt(&gfx, 16, y, muted, card_bg, "%-7.7s   0%%", lbl);
+                    rbgfx_fill_round_rect(&gfx, 124, y + 1, 176, 14, 4, RBGFX_RGB(56, 62, 72));
                 }
             }
             bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();

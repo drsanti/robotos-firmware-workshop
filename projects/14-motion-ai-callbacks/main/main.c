@@ -182,12 +182,12 @@ void app_main(void) {
                 else                  { hero_bg = RBGFX_RGB(34, 148, 70);  hero_txt = "LIFT!";   }
             }
             rbgfx_fill(&gfx, RBGFX_BLACK);
-            rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
-            rbgfx_text_scaled(&gfx, 16, 9, "14 Motion CB", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+            rbgfx_text(&gfx, 10, 4, "14 Motion Callbacks", RBGFX_GRAY, RBGFX_BLACK);
+            rbgfx_text(&gfx, 246, 4, "ONE_SHOT", RBGFX_RGB(130, 140, 155), RBGFX_BLACK);
 
-            rbgfx_fill_round_rect(&gfx, 8, 48, disp->res.width - 16, 58, 8, hero_bg);
-            rbgfx_text_scaled(&gfx, 22, 52, hero_txt, RBGFX_WHITE, hero_bg, 2);
-            rbgfx_text_fmt(&gfx, 22, 86, RBGFX_WHITE, hero_bg,
+            rbgfx_fill_round_rect(&gfx, 8, 24, disp->res.width - 16, 78, 8, hero_bg);
+            rbgfx_text_scaled(&gfx, 22, 34, hero_txt, RBGFX_WHITE, hero_bg, 2);
+            rbgfx_text_fmt(&gfx, 22, 74, RBGFX_WHITE, hero_bg,
                            total ? "Last infer: %lu us (ONE_SHOT)" : "Move: Shake / Circle / Lift",
                            (unsigned long)g_last_inf_us);
 
@@ -197,11 +197,11 @@ void app_main(void) {
             uint16_t    cols[3]   = { RBGFX_RGB(210, 56, 56), RBGFX_RGB(48, 132, 232), RBGFX_RGB(44, 172, 84) };
             for (int i = 0; i < 3; i++) {
                 uint16_t cx = (uint16_t)(8 + i * 104);
-                rbgfx_fill_round_rect(&gfx, cx, 114, 96, 62, 6, RBGFX_RGB(26, 30, 38));
-                rbgfx_fill_rect(&gfx, cx + 4, 114, 88, 4, cols[i]);
-                rbgfx_text(&gfx, cx + 10, 124, titles[i], cols[i], RBGFX_RGB(26, 30, 38));
-                rbgfx_text_fmt(&gfx, cx + 10, 140, RBGFX_WHITE, RBGFX_RGB(26, 30, 38), "%lu", (unsigned long)cnts[i]);
-                rbgfx_text(&gfx, cx + 10, 158, acts[i], RBGFX_GRAY, RBGFX_RGB(26, 30, 38));
+                rbgfx_fill_round_rect(&gfx, cx, 110, 96, 66, 6, RBGFX_RGB(22, 28, 38));
+                rbgfx_fill_rect(&gfx, cx + 4, 110, 88, 4, cols[i]);
+                rbgfx_text(&gfx, cx + 10, 120, titles[i], cols[i], RBGFX_RGB(22, 28, 38));
+                rbgfx_text_fmt(&gfx, cx + 10, 138, RBGFX_WHITE, RBGFX_RGB(22, 28, 38), "%lu", (unsigned long)cnts[i]);
+                rbgfx_text(&gfx, cx + 10, 156, acts[i], RBGFX_GRAY, RBGFX_RGB(22, 28, 38));
             }
 
             uint16_t btn_bg = RBGFX_RGB(28, 138, 68);

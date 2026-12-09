@@ -142,18 +142,32 @@ void app_main(void) {
     while (1) {
         rb_spin_once(&g_node);
         if (has_gfx && (tick % 10u) == 0u) {
-            uint16_t badge = color_for_event(g_last_lbl, g_last_idx);
+            uint16_t badge   = color_for_event(g_last_lbl, g_last_idx);
+            uint16_t mini_bg = RBGFX_RGB(22, 28, 38);
+            uint16_t muted   = RBGFX_RGB(130, 140, 155);
             rbgfx_fill(&gfx, RBGFX_BLACK);
-            rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
-            rbgfx_text_scaled(&gfx, 16, 9, "20 AI Telemetry", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
-            rbgfx_text_fmt(&gfx, 14, 52, RBGFX_CYAN, RBGFX_BLACK, "Board: %s (%s)",
-                           bsp_hw_model(), use_imu ? "IMU" : (use_mic ? "MIC" : "NONE"));
-            rbgfx_fill_round_rect(&gfx, 14, 76, disp->res.width - 28, 44, 8, badge);
+            rbgfx_text(&gfx, 10, 4, "20 AI Telemetry", RBGFX_GRAY, RBGFX_BLACK);
+            rbgfx_text_fmt(&gfx, 206, 4, muted, RBGFX_BLACK, "%s %s",
+                           bsp_hw_model(), use_imu ? "IMU" : (use_mic ? "MIC" : "-"));
+
+            rbgfx_fill_round_rect(&gfx, 8, 24, disp->res.width - 16, 102, 10, badge);
             char ev_txt[48];
-            snprintf(ev_txt, sizeof(ev_txt), "%s (%.0f%%)", g_last_lbl, (double)(g_last_score * 100.0f));
-            rbgfx_text_scaled(&gfx, 24, 82, ev_txt, RBGFX_WHITE, badge, 2);
-            rbgfx_text_fmt(&gfx, 14, 134, RBGFX_WHITE, RBGFX_BLACK, "Published : %lu (0x2E)", (unsigned long)g_pub_cnt);
-            rbgfx_text(&gfx, 14, 164, "Decode with tools/host_event_monitor.py", RBGFX_GRAY, RBGFX_BLACK);
+            snprintf(ev_txt, sizeof(ev_txt), "%.10s (%.0f%%)", g_last_lbl, (double)(g_last_score * 100.0f));
+            rbgfx_text_scaled(&gfx, 22, 48, ev_txt, RBGFX_WHITE, badge, 2);
+            rbgfx_text(&gfx, 22, 94, "Canonical AI Event (RSP_MSG_ML_EVENT)", RBGFX_WHITE, badge);
+
+            rbgfx_fill_round_rect(&gfx, 8, 134, 148, 72, 6, mini_bg);
+            rbgfx_fill_rect(&gfx, 12, 134, 140, 4, RBGFX_CYAN);
+            rbgfx_text(&gfx, 18, 146, "PUBLISHED (0x2E)", muted, mini_bg);
+            rbgfx_text_fmt(&gfx, 18, 170, RBGFX_WHITE, mini_bg, "%lu", (unsigned long)g_pub_cnt);
+
+            rbgfx_fill_round_rect(&gfx, 164, 134, 148, 72, 6, mini_bg);
+            rbgfx_fill_rect(&gfx, 168, 134, 140, 4, RBGFX_GREEN);
+            rbgfx_text(&gfx, 174, 146, "MODALITY", muted, mini_bg);
+            rbgfx_text(&gfx, 174, 170, use_imu ? "50Hz IMU" : (use_mic ? "16kHz KWS" : "NONE"),
+                       RBGFX_WHITE, mini_bg);
+
+            rbgfx_text(&gfx, 12, 216, "Decode: tools/host_event_monitor.py", muted, RBGFX_BLACK);
             bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
         }
         tick++;

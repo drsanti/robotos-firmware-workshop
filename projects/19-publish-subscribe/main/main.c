@@ -91,19 +91,27 @@ void app_main(void) {
 
             if (has_gfx) {
                 uint16_t rx_bg = g_led_on ? RBGFX_RGB(28, 124, 62) : RBGFX_RGB(42, 46, 54);
+                uint16_t tx_bg = RBGFX_RGB(20, 38, 64);
+                uint16_t muted = RBGFX_RGB(130, 140, 155);
                 rbgfx_fill(&gfx, RBGFX_BLACK);
-                rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
-                rbgfx_text_scaled(&gfx, 16, 9, "19 Pub/Sub Node", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
-                rbgfx_fill_round_rect(&gfx, 12, 50, disp->res.width - 24, 58, 8, RBGFX_RGB(20, 44, 72));
-                rbgfx_text_fmt(&gfx, 22, 58, RBGFX_CYAN, RBGFX_RGB(20, 44, 72),
-                               "TX Telemetry (0x61)  seq=%lu", (unsigned long)seq);
-                rbgfx_text_fmt(&gfx, 22, 82, RBGFX_WHITE, RBGFX_RGB(20, 44, 72),
-                               "Metric: %.2f   Heap: %luK", (double)metric, bsp_free_heap() / 1024ul);
-                rbgfx_fill_round_rect(&gfx, 12, 118, disp->res.width - 24, 52, 8, rx_bg);
-                rbgfx_text_scaled(&gfx, 22, 128, g_led_on ? "RX CMD: LED ON" : "RX CMD: LED OFF",
+                rbgfx_text(&gfx, 10, 4, "19 Pub/Sub Node", RBGFX_GRAY, RBGFX_BLACK);
+                rbgfx_text(&gfx, 226, 4, "COBS  CRC16", muted, RBGFX_BLACK);
+
+                rbgfx_fill_round_rect(&gfx, 8, 24, disp->res.width - 16, 86, 8, tx_bg);
+                rbgfx_text_fmt(&gfx, 20, 34, RBGFX_CYAN, tx_bg,
+                               "TX Telemetry (0x61)   seq=%lu", (unsigned long)seq);
+                rbgfx_text_fmt(&gfx, 20, 58, RBGFX_WHITE, tx_bg,
+                               "Metric: %+6.2f", (double)metric);
+                rbgfx_text_fmt(&gfx, 20, 80, muted, tx_bg,
+                               "Free Heap: %lu KB", bsp_free_heap() / 1024ul);
+
+                rbgfx_fill_round_rect(&gfx, 8, 118, disp->res.width - 16, 86, 8, rx_bg);
+                rbgfx_text_scaled(&gfx, 20, 130, g_led_on ? "RX CMD: LED ON" : "RX CMD: LED OFF",
                                   RBGFX_WHITE, rx_bg, 2);
-                rbgfx_text_fmt(&gfx, 14, 184, RBGFX_GRAY, RBGFX_BLACK,
-                               "Host cmds: %lu  |  host_event_monitor.py", (unsigned long)g_cmd_rx);
+                rbgfx_text_fmt(&gfx, 20, 174, RBGFX_WHITE, rx_bg,
+                               "Host cmds received: %lu (topic 0x80)", (unsigned long)g_cmd_rx);
+
+                rbgfx_text(&gfx, 14, 214, "tools/host_event_monitor.py", muted, RBGFX_BLACK);
                 bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
             }
         }
