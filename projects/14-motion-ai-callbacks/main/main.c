@@ -19,9 +19,8 @@
 #include "robotos_ai_service.h"
 #include "robotos_sdk.h"
 #include "trained_imu_model.h"
-#include "rb_button.h"
-#include "rb_label.h"
-#include "rb_screen.h"
+#include "ui/display.h"
+#include "ui/gfx.h"
 
 static rb_ai_service_t      *g_svc = NULL;
 static rb_ai_model_package_t g_pkg;
@@ -66,9 +65,8 @@ static void on_lift(const rb_ai_event_t *ev, void *user) {
     }
 }
 
-static void on_rearm_btn(rb_button_t *btn, rb_button_event_t ev, void *user) {
-    (void)btn; (void)user;
-    if (ev == RB_BUTTON_EV_CLICK && g_svc) {
+static void on_rearm_action(void) {
+    if (g_svc) {
         (void)rb_ai_rearm(rb_ai_service_get_ai(g_svc));
         printf("ONE_SHOT rearmed via touch button.\n");
     }
@@ -108,45 +106,17 @@ void app_main(void) {
     (void)nvs_flash_init();
     bsp_init();
 
-    rb_display_t disp = {0};
-    if (rb_display_open(&disp) != 0) return;
-
-    rb_screen_t scr;
-    rb_layout_t root;
-    rb_label_t  title, info, detail;
-    rb_button_t rearm_btn;
-
-    rb_screen_init(&scr, &disp);
-    rb_layout_init(&root, &scr, RB_LAYOUT_ROWS, 4, 1, 8);
-    rb_screen_set_root(&scr, &root.base);
-
-    rb_label_init(&title);
-    rb_label_set_scale(&title, 2);
-    rb_label_set_style(&title, RB_STYLE_PRIMARY);
-    rb_label_set_text(&title, "14 Motion Callbacks");
-    rb_layout_add(&root, &title.base);
-
-    rb_label_init(&info);
-    rb_label_set_align(&info, RB_LABEL_ALIGN_CENTER);
-    rb_layout_add(&root, &info.base);
-
-    rb_label_init(&detail);
-    rb_label_set_scale(&detail, 2);
-    rb_label_set_align(&detail, RB_LABEL_ALIGN_CENTER);
-    rb_label_set_style(&detail, RB_STYLE_SECONDARY);
-    rb_layout_add(&root, &detail.base);
-
-    rb_button_init(&rearm_btn);
-    rb_button_set_label(&rearm_btn, "Rearm One-Shot");
-    rb_button_set_style(&rearm_btn, RB_STYLE_SUCCESS);
-    rb_button_set_on_event(&rearm_btn, on_rearm_btn, NULL);
-    rb_layout_add(&root, &rearm_btn.base);
-
-    rb_screen_reflow(&scr);
+    display_dev_t *disp = bsp_display();
+    uint16_t *fb = disp ? (uint16_t *)bsp_fb_alloc((size_t)disp->res.width * disp->res.height * 2u) : NULL;
+    rbgfx_t gfx;
+    int has_gfx = (disp && fb && rbgfx_init(&gfx, fb, disp->res.width, disp->res.height, disp) == 0);
 
     if (!(bsp_caps() & BOARD_CAP_IMU)) {
-        rb_label_printf(&info, "No IMU on %s (flash to ws28p)", bsp_hw_model());
-        rb_display_flush(&disp);
+        if (has_gfx) {
+            rbgfx_fill(&gfx, RBGFX_BLACK);
+            rbgfx_text_fmt(&gfx, 12, 40, RBGFX_RED, RBGFX_BLACK, "No IMU on %s (use ws28p)", bsp_hw_model());
+            bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
+        }
         return;
     }
 
@@ -193,25 +163,52 @@ void app_main(void) {
     xTaskCreate(audio_feedback_task, "cb_audio", 4096, NULL, 5, NULL);
 
     uint32_t tick = 0;
+    int touch_prev = 0;
     while (1) {
         bsp_touch_sample_t smp = {0};
-        if (bsp_touch_read(&smp) == 0) {
-            (void)rb_button_feed_touch(&rearm_btn, &smp);
+        int touch_now = (bsp_touch_read(&smp) == 0 && smp.n > 0 && smp.pts[0].event != 1);
+        if (touch_now && !touch_prev && smp.pts[0].y >= 180) {
+            on_rearm_action();
         }
-        if ((tick % 10u) == 0u) {
-            rb_label_printf(&info, "Shake:%lu  Circle:%lu  Lift:%lu",
-                            (unsigned long)g_shake_hits, (unsigned long)g_rotate_hits, (unsigned long)g_lift_hits);
-            if (g_page == 0) {
-                rb_label_set_style(&detail, g_shake_hits ? RB_STYLE_DANGER : RB_STYLE_SECONDARY);
-                rb_label_set_text(&detail, g_shake_hits ? "SHAKE! (Audio)" : "Ready: Shake/Circle/Lift");
-            } else if (g_page == 1) {
-                rb_label_set_style(&detail, RB_STYLE_INFO);
-                rb_label_set_text(&detail, "CIRCLE! (Page)");
-            } else {
-                rb_label_set_style(&detail, RB_STYLE_SUCCESS);
-                rb_label_printf(&detail, "LIFT! (%lu us)", (unsigned long)g_last_inf_us);
+        touch_prev = touch_now;
+
+        if (has_gfx && (tick % 8u) == 0u) {
+            uint32_t total = g_shake_hits + g_rotate_hits + g_lift_hits;
+            uint16_t hero_bg = RBGFX_RGB(44, 50, 62);
+            const char *hero_txt = "READY";
+            if (total > 0u) {
+                if (g_page == 0)      { hero_bg = RBGFX_RGB(190, 44, 44);  hero_txt = "SHAKE!";  }
+                else if (g_page == 1) { hero_bg = RBGFX_RGB(38, 112, 210); hero_txt = "CIRCLE!"; }
+                else                  { hero_bg = RBGFX_RGB(34, 148, 70);  hero_txt = "LIFT!";   }
             }
-            rb_display_flush(&disp);
+            rbgfx_fill(&gfx, RBGFX_BLACK);
+            rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
+            rbgfx_text_scaled(&gfx, 16, 15, "14 Motion CB", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+
+            rbgfx_fill_round_rect(&gfx, 8, 48, disp->res.width - 16, 58, 8, hero_bg);
+            rbgfx_text_scaled(&gfx, 22, 56, hero_txt, RBGFX_WHITE, hero_bg, 2);
+            rbgfx_text_fmt(&gfx, 22, 86, RBGFX_WHITE, hero_bg,
+                           total ? "Last infer: %lu us (ONE_SHOT)" : "Move: Shake / Circle / Lift",
+                           (unsigned long)g_last_inf_us);
+
+            const char *titles[3] = { "SHAKE", "CIRCLE", "LIFT" };
+            const char *acts[3]   = { "Audio", "Page", "Chime" };
+            uint32_t    cnts[3]   = { g_shake_hits, g_rotate_hits, g_lift_hits };
+            uint16_t    cols[3]   = { RBGFX_RGB(210, 56, 56), RBGFX_RGB(48, 132, 232), RBGFX_RGB(44, 172, 84) };
+            for (int i = 0; i < 3; i++) {
+                uint16_t cx = (uint16_t)(8 + i * 104);
+                rbgfx_fill_round_rect(&gfx, cx, 114, 96, 62, 6, RBGFX_RGB(26, 30, 38));
+                rbgfx_fill_rect(&gfx, cx + 4, 114, 88, 4, cols[i]);
+                rbgfx_text(&gfx, cx + 10, 124, titles[i], cols[i], RBGFX_RGB(26, 30, 38));
+                rbgfx_text_fmt(&gfx, cx + 10, 140, RBGFX_WHITE, RBGFX_RGB(26, 30, 38), "%lu", (unsigned long)cnts[i]);
+                rbgfx_text(&gfx, cx + 10, 158, acts[i], RBGFX_GRAY, RBGFX_RGB(26, 30, 38));
+            }
+
+            uint16_t btn_bg = RBGFX_RGB(28, 138, 68);
+            rbgfx_fill_round_rect(&gfx, 16, 186, disp->res.width - 32, 42, 8, btn_bg);
+            rbgfx_text_scaled(&gfx, 48, 198, "REARM ONE-SHOT", RBGFX_WHITE, btn_bg, 2);
+
+            bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
         }
         tick++;
         vTaskDelay(pdMS_TO_TICKS(20));

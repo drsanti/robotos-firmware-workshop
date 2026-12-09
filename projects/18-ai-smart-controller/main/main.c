@@ -18,9 +18,8 @@
 #include "robotos_ai_service.h"
 #include "robotos_sdk.h"
 #include "trained_imu_model.h"
-#include "rb_button.h"
-#include "rb_label.h"
-#include "rb_screen.h"
+#include "ui/display.h"
+#include "ui/gfx.h"
 
 static rb_ai_service_t       *g_svc = NULL;
 static rb_ai_action_router_t *g_router = NULL;
@@ -28,16 +27,14 @@ static rb_ai_model_package_t  g_imu_pkg;
 static volatile int           g_armed = 1;
 static volatile uint32_t      g_triggers = 0;
 static char                   g_last_act[48] = "idle";
-static volatile rb_style_t    g_act_style = RB_STYLE_SECONDARY;
-static rb_label_t             g_state_lbl, g_act_lbl;
-static rb_button_t            g_arm_btn;
+static volatile uint16_t      g_act_bg = 0x3186; /* dark slate */
 
-static rb_style_t style_for_action(const char *id) {
-    if (!id || strcmp(id, "idle") == 0 || strcmp(id, "off") == 0) return RB_STYLE_SECONDARY;
-    if (strcmp(id, "shake") == 0 || strcmp(id, "red") == 0 || strcmp(id, "stop") == 0) return RB_STYLE_DANGER;
-    if (strcmp(id, "circle") == 0 || strcmp(id, "blue") == 0 || strcmp(id, "next") == 0) return RB_STYLE_INFO;
-    if (strcmp(id, "lift") == 0 || strcmp(id, "green") == 0 || strcmp(id, "start") == 0) return RB_STYLE_SUCCESS;
-    return RB_STYLE_WARNING;
+static uint16_t color_for_action(const char *id) {
+    if (!id || strcmp(id, "idle") == 0 || strcmp(id, "off") == 0) return RBGFX_RGB(44, 50, 62);
+    if (strstr(id, "shake") || strstr(id, "red") || strstr(id, "stop"))   return RBGFX_RGB(190, 44, 44);
+    if (strstr(id, "circle") || strstr(id, "blue") || strstr(id, "next")) return RBGFX_RGB(38, 112, 210);
+    if (strstr(id, "lift") || strstr(id, "green") || strstr(id, "start")) return RBGFX_RGB(34, 148, 70);
+    return RBGFX_RGB(190, 128, 24);
 }
 
 static void on_ctrl_action(const rb_ai_event_t *ev, const rb_ai_action_binding_t *binding, void *user) {
@@ -45,28 +42,24 @@ static void on_ctrl_action(const rb_ai_event_t *ev, const rb_ai_action_binding_t
     if (!g_armed) return;
     if (ev->kind == RB_AI_EVENT_RESULT && ev->score < 0.45f) return;
     g_triggers++;
-    g_act_style = style_for_action(ev->class_id);
+    g_act_bg = color_for_action(ev->class_id);
     if (binding && (binding->rgb[0] || binding->rgb[1] || binding->rgb[2]) && (bsp_caps() & BOARD_CAP_LED)) {
         bsp_led_rgb(binding->rgb[0], binding->rgb[1], binding->rgb[2]);
     }
-    snprintf(g_last_act, sizeof(g_last_act), "%.16s (%d%%)",
+    snprintf(g_last_act, sizeof(g_last_act), "%.10s (%d%%)",
              ev->class_name, (int)(ev->score * 100.0f));
     printf("SMART_CTRL trigger=%s score=%.3f total=%lu\n",
            ev->class_name, (double)ev->score, (unsigned long)g_triggers);
 }
 
-static void on_arm_click(rb_button_t *btn, rb_button_event_t ev, void *user) {
-    (void)btn; (void)user;
-    if (ev != RB_BUTTON_EV_CLICK) return;
+static void toggle_arm(void) {
     g_armed = !g_armed;
     if (g_svc) {
         if (g_armed) (void)rb_ai_service_start(g_svc);
         else (void)rb_ai_service_stop(g_svc);
     }
     if (!g_armed && (bsp_caps() & BOARD_CAP_LED)) bsp_led_rgb(24, 0, 0);
-    rb_button_set_label(&g_arm_btn, g_armed ? "DISARM CONTROLLER" : "ARM CONTROLLER");
-    rb_button_set_style(&g_arm_btn, g_armed ? RB_STYLE_DANGER : RB_STYLE_SUCCESS);
-    rb_button_redraw(&g_arm_btn);
+    else if (g_armed && (bsp_caps() & BOARD_CAP_LED)) bsp_led_rgb(0, 0, 0);
 }
 
 void app_main(void) {
@@ -76,39 +69,10 @@ void app_main(void) {
     const int use_imu = (caps & BOARD_CAP_IMU) != 0;
     const int use_mic = (!use_imu) && ((caps & BOARD_CAP_MIC) != 0);
 
-    rb_display_t disp = {0};
-    if (rb_display_open(&disp) != 0) return;
-
-    rb_screen_t scr;
-    rb_layout_t root;
-    rb_label_t  title;
-    rb_screen_init(&scr, &disp);
-    rb_layout_init(&root, &scr, RB_LAYOUT_ROWS, 4, 1, 8);
-    rb_screen_set_root(&scr, &root.base);
-
-    rb_label_init(&title);
-    rb_label_set_scale(&title, 2);
-    rb_label_set_style(&title, RB_STYLE_PRIMARY);
-    rb_label_set_text(&title, "18 Smart Controller");
-    rb_layout_add(&root, &title.base);
-
-    rb_label_init(&g_state_lbl);
-    rb_label_set_align(&g_state_lbl, RB_LABEL_ALIGN_CENTER);
-    rb_label_set_style(&g_state_lbl, RB_STYLE_SUCCESS);
-    rb_layout_add(&root, &g_state_lbl.base);
-
-    rb_label_init(&g_act_lbl);
-    rb_label_set_scale(&g_act_lbl, 2);
-    rb_label_set_align(&g_act_lbl, RB_LABEL_ALIGN_CENTER);
-    rb_label_set_style(&g_act_lbl, RB_STYLE_SECONDARY);
-    rb_layout_add(&root, &g_act_lbl.base);
-
-    rb_button_init(&g_arm_btn);
-    rb_button_set_label(&g_arm_btn, "DISARM CONTROLLER");
-    rb_button_set_style(&g_arm_btn, RB_STYLE_DANGER);
-    rb_button_set_on_event(&g_arm_btn, on_arm_click, NULL);
-    rb_layout_add(&root, &g_arm_btn.base);
-    rb_screen_reflow(&scr);
+    display_dev_t *disp = bsp_display();
+    uint16_t *fb = disp ? (uint16_t *)bsp_fb_alloc((size_t)disp->res.width * disp->res.height * 2u) : NULL;
+    rbgfx_t gfx;
+    int has_gfx = (disp && fb && rbgfx_init(&gfx, fb, disp->res.width, disp->res.height, disp) == 0);
 
     if (use_imu) {
         g_imu_pkg = (rb_ai_model_package_t){
@@ -183,16 +147,42 @@ void app_main(void) {
     }
 
     uint32_t tick = 0;
+    int touch_prev = 0;
     while (1) {
         bsp_touch_sample_t smp = {0};
-        if (bsp_touch_read(&smp) == 0) (void)rb_button_feed_touch(&g_arm_btn, &smp);
-        if ((tick % 10u) == 0u) {
-            rb_label_set_style(&g_state_lbl, g_armed ? RB_STYLE_SUCCESS : RB_STYLE_DANGER);
-            rb_label_printf(&g_state_lbl, "%s (%s)  Triggers:%lu",
-                            bsp_hw_model(), g_armed ? "ARMED" : "DISARMED", (unsigned long)g_triggers);
-            rb_label_set_style(&g_act_lbl, g_act_style);
-            rb_label_printf(&g_act_lbl, "%s", g_last_act);
-            rb_display_flush(&disp);
+        int touch_now = (bsp_touch_read(&smp) == 0 && smp.n > 0 && smp.pts[0].event != 1);
+        if (touch_now && !touch_prev && smp.pts[0].y >= 178) {
+            toggle_arm();
+        }
+        touch_prev = touch_now;
+
+        if (has_gfx && (tick % 8u) == 0u) {
+            uint16_t badge_bg = g_armed ? RBGFX_RGB(28, 138, 68) : RBGFX_RGB(184, 44, 44);
+            uint16_t card_bg = g_armed ? g_act_bg : RBGFX_RGB(56, 32, 36);
+            rbgfx_fill(&gfx, RBGFX_BLACK);
+            rbgfx_fill_round_rect(&gfx, 8, 8, disp->res.width - 16, 34, 6, RBGFX_RGB(28, 56, 94));
+            rbgfx_text_scaled(&gfx, 14, 15, "18 Controller", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+            rbgfx_fill_round_rect(&gfx, disp->res.width - 86, 13, 72, 24, 5, badge_bg);
+            rbgfx_text(&gfx, disp->res.width - 78, 21, g_armed ? "ARMED" : "DISARM", RBGFX_WHITE, badge_bg);
+
+            rbgfx_text_fmt(&gfx, 12, 48, RBGFX_CYAN, RBGFX_BLACK,
+                           "Board: %s (%s)  |  Triggers: %lu",
+                           bsp_hw_model(), use_imu ? "IMU" : (use_mic ? "MIC" : "NONE"),
+                           (unsigned long)g_triggers);
+
+            rbgfx_fill_round_rect(&gfx, 10, 68, disp->res.width - 20, 104, 8, card_bg);
+            rbgfx_text_scaled(&gfx, 24, 90, g_armed ? g_last_act : "DISARMED", RBGFX_WHITE, card_bg, 2);
+            rbgfx_text(&gfx, 24, 128,
+                       use_mic ? "Speak: red / green / blue" : "Gesture: shake / circle / lift",
+                       RBGFX_WHITE, card_bg);
+            rbgfx_text(&gfx, 24, 148, "Action Router -> RGB LED & LCD", RBGFX_GRAY, card_bg);
+
+            uint16_t btn_bg = g_armed ? RBGFX_RGB(184, 44, 44) : RBGFX_RGB(28, 138, 68);
+            rbgfx_fill_round_rect(&gfx, 16, 184, disp->res.width - 32, 44, 8, btn_bg);
+            rbgfx_text_scaled(&gfx, g_armed ? 72 : 48, 196,
+                              g_armed ? "DISARM AI" : "ARM AI", RBGFX_WHITE, btn_bg, 2);
+
+            bsp_display_lock(); rbgfx_flush(&gfx); bsp_display_unlock();
         }
         tick++;
         vTaskDelay(pdMS_TO_TICKS(20));
