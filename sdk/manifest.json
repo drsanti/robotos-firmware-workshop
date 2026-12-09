@@ -1,7 +1,7 @@
 {
   "sdk_version": "0.4.1-rc1",
   "abi_version": "0x00010000",
-  "source_sha": "8915001fef6f6b0a5364974001ce28683b79b0a3",
+  "source_sha": "18cf81dd096a28d096cc3c252157b1d93b18745a",
   "target": "esp32s3",
   "supported_boards": [
     "es3c28p",
@@ -662,8 +662,8 @@
       "bytes": 59685176
     },
     "lib/librobotos_ai.a": {
-      "sha256": "37f3986886c2eb2159f12279f96cf14000da2e01b011d4182e395ded8a068fa0",
-      "bytes": 374514
+      "sha256": "140a0c1e50351dbbcd149680ad71a7eab2bc869d888d1e3f056442db493891a9",
+      "bytes": 374694
     },
     "lib/librobotos_fw.a": {
       "sha256": "d28a59e75fec4c185175b35884dfbea3868b5b6902f02aadbb4a491df5968df0",
@@ -726,8 +726,8 @@
       "bytes": 817
     },
     "ports/boards/es3c28p/es8311.c": {
-      "sha256": "036448c27d765413f023db53124981194be32face0f76c5a3d7500873e09335c",
-      "bytes": 9681
+      "sha256": "bbc2ece57f793d88bb3c1776ca7a185c522696fc423fd7fb7e2b71c76f6f3f61",
+      "bytes": 9736
     },
     "ports/boards/es3c28p/ft6336.c": {
       "sha256": "e2e158a85b422b34221642c637c3f211831690d2fe7770339ee8b9ff33c8f5f8",

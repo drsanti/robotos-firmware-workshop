@@ -166,6 +166,9 @@ static int i2s_init(void) {
 }
 
 int bsp_audio_init(void) {
+    if (s_i2s_rx != NULL) {
+        return 0;
+    }
     if (esp32s3_i2c0() == NULL) {
         return -1;
     }
