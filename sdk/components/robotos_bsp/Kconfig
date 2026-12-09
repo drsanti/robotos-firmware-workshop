@@ -5,4 +5,11 @@ menu "ROBOTOS Board Support"
         help
             Route ROBOTOS serial protocol frames over on-chip USB-Serial/JTAG
             instead of UART0 so ESP_LOG output on UART0 does not mix with protocol frames.
+
+    config RSP_LINK_UART0
+        bool "Use UART0 (115200 baud) for ROBOTOS serial protocol link"
+        default n
+        help
+            Route ROBOTOS serial protocol frames over UART0 at 115200 baud for
+            single-USB boards whose USB-C port connects through a USB-UART bridge.
 endmenu

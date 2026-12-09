@@ -88,6 +88,39 @@ int bsp_uart_read(uint8_t *byte) {
     return usb_serial_jtag_read_bytes(byte, 1, 0) == 1;
 }
 
+#elif defined(CONFIG_RSP_LINK_UART0)
+/* ---------------- single-USB board link: UART0 @ 115200 ---------------- */
+#include "driver/uart.h"
+
+#define LINK_UART    UART_NUM_0
+#define LINK_BAUD    115200
+#define RX_BUF_SIZE  4096
+
+void bsp_init(void) {
+    boot_button_factory_reset();
+    uart_config_t cfg = {
+        .baud_rate = LINK_BAUD,
+        .data_bits = UART_DATA_8_BITS,
+        .parity = UART_PARITY_DISABLE,
+        .stop_bits = UART_STOP_BITS_1,
+        .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
+        .source_clk = UART_SCLK_DEFAULT,
+    };
+    if (!uart_is_driver_installed(LINK_UART)) {
+        uart_driver_install(LINK_UART, RX_BUF_SIZE, 2048, 0, NULL, 0);
+    }
+    uart_param_config(LINK_UART, &cfg);
+    bsp_misc_init();
+}
+
+void bsp_uart_write(const uint8_t *data, size_t len) {
+    uart_write_bytes(LINK_UART, data, len);
+}
+
+int bsp_uart_read(uint8_t *byte) {
+    return uart_read_bytes(LINK_UART, byte, 1, 0) == 1;
+}
+
 #else
 /* ---------------- spec link: hardware UART1 ---------------- */
 #include "driver/uart.h"
