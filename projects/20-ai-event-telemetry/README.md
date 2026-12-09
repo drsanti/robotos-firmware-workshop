@@ -45,7 +45,7 @@ On-device AI (IMU/KWS) -> on_ai_publish() -> rb_publish(0x70) + rb_log() -> host
 
 ## 9. Expected Hardware Behavior
 
-Running `python tools/host_event_monitor.py --port COMx` prints `[AI_EVENT] mod=IMU/KWS kind=... class=... score=... infer=...us` alongside `[LOG]` frames.
+LCD displays a class-colored Hero Event Card (`class (score%)`) plus `PUBLISHED (0x2E)` and `MODALITY` mini cards. Running `python tools/host_event_monitor.py --port COMx` prints `[AI_EVENT] mod=IMU/KWS kind=... class=... score=... infer=...us` alongside `[LOG]` frames.
 
 ## 10. Runtime Experiments (No Source Edits)
 

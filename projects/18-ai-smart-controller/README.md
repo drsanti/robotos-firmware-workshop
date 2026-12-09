@@ -45,7 +45,7 @@ bsp_caps() -> IMU (ws28p) or Speech (es3c28p) -> Arm/Disarm FSM -> LCD + LED
 
 ## 9. Expected Hardware Behavior
 
-Boot shows `State:ARMED` and active modality (`IMU` or `MIC`). Tapping `DISARM CONTROLLER` stops triggers and sets LED dim red; tapping `ARM CONTROLLER` resumes.
+Boot shows a compact `ARMED` badge in the top-right corner, a large color-coded Action Card, and a `DISARM AI` touch button. Tapping `DISARM AI` switches the badge to `DISARM`, stops triggers, and sets the LED dim red; tapping `ARM AI` resumes.
 
 ## 10. Runtime Experiments (No Source Edits)
 

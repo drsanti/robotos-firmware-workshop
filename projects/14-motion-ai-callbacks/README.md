@@ -7,7 +7,7 @@ Bind application actions to stable class IDs using `rb_ai_on_class_id()`, `ONE_S
 ## 2. Learning Objectives
 
 - Register class-filtered callbacks by `class_id` (independent of tensor index).
-- Compare `RB_AI_POLICY_STATE_TRANSITION` (rotate -> cycle LCD page) vs. `RB_AI_POLICY_ONE_SHOT` (shake -> audio chime).
+- Bind `shake` (`ONE_SHOT` audio chime), `circle` (page/card update), and `lift` (chime) using the real 4-class IMU model (`idle/shake/circle/lift`).
 - Rearm a `ONE_SHOT` gesture explicitly via `rb_ai_rearm()` from a touch button.
 
 ## 3. Supported Boards
@@ -21,14 +21,14 @@ Bind application actions to stable class IDs using `rb_ai_on_class_id()`, `ONE_S
 ## 5. Architecture Diagram
 
 ```text
-rb_ai_on_class_id('shake') -> audio_feedback_task (chime)
-rb_ai_on_class_id('rotate') -> cycle LCD page
-Touch 'Rearm' -> rb_ai_rearm()
+rb_ai_on_class_id('shake' / 'lift') -> audio_feedback_task (chime)
+rb_ai_on_class_id('circle') -> Hero Card + counter cards
+Touch 'REARM ONE-SHOT' -> rb_ai_rearm()
 ```
 
 ## 6. Source Code Walkthrough
 
-- `main/main.c` subscribes separately to `shake` (`ONE_SHOT`) and `rotate` (`STATE_TRANSITION`), plays a chime in a dedicated audio task on shake, cycles 3 info pages on rotate, and provides a touch `Rearm One-Shot` button.
+- `main/main.c` subscribes to `shake`, `circle`, and `lift` (`ONE_SHOT`), plays a chime in a dedicated audio task on shake/lift, displays a color-coded Hero Card + 3 mini counter cards (`SHAKE`, `CIRCLE`, `LIFT`), and provides a touch `REARM ONE-SHOT` button.
 
 ## 7. SDK API Explanation
 
@@ -48,7 +48,7 @@ Touch 'Rearm' -> rb_ai_rearm()
 
 ## 9. Expected Hardware Behavior
 
-LCD shows `Page 1/3..3/3`, `Shake` and `Rot` hit counters, and a green `Rearm One-Shot` touch button.
+LCD shows a color-coded Hero Card (`READY` / `SHAKE!` / `CIRCLE!` / `LIFT!`), 3 counter cards, and a green `REARM ONE-SHOT` touch button.
 
 ## 10. Runtime Experiments (No Source Edits)
 

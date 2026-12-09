@@ -45,7 +45,7 @@ KWS -> rb_ai_on_class_id() -> on_keyword_cb() -> bsp_led_rgb() + LCD swatch + au
 
 ## 9. Expected Hardware Behavior
 
-Speaking `red`, `green`, `blue`, or `off` changes the RGB LED color, updates the LCD swatch and hit count, and plays a brief confirmation tone.
+Speaking `red`, `green`, `blue`, or `off` changes the RGB LED color, updates the large LCD color swatch and `RGB / HITS / AUDIO` mini cards, and plays a brief confirmation tone.
 
 ## 10. Runtime Experiments (No Source Edits)
 

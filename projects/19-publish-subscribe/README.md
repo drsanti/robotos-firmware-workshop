@@ -46,7 +46,7 @@ MCU (rb_node_t: pub 0x61 + sub 0x80) <=== COBS+CRC16 ===> Host (tools/host_event
 
 ## 9. Expected Hardware Behavior
 
-LCD shows incrementing `Pub seq` and `Host cmds` counter. Running `python tools/host_event_monitor.py --port COMx --toggle-every 3` prints decoded telemetry and toggles the board LED.
+LCD shows a 2-card infographic: `TX Telemetry (0x61)` with live `seq` / `Metric`, and `RX CMD: LED OFF / LED ON` (turns green when LED is ON). Running `python tools/host_event_monitor.py --port COMx --toggle-every 2` prints decoded telemetry and toggles the RX card.
 
 ## 10. Runtime Experiments (No Source Edits)
 

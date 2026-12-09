@@ -8,7 +8,7 @@ Capture 16 kHz microphone PCM audio, compute peak/RMS/dBFS, and render a live VU
 
 - Check `BOARD_CAP_MIC` and enable codec ADC via `bsp_mic_enable(1)`.
 - Read stereo `int16_t` PCM frames with `bsp_audio_read()`.
-- Compute Peak, RMS, and `dBFS = 20*log10(RMS/32768)` and drive `rb_vu_t` + `rb_chart_t`.
+- Compute Peak, RMS, and `dBFS = 20*log10(RMS/32768)` and render a waveform oscilloscope, 24-segment VU meter, and parameter cards (`rbgfx`).
 
 ## 3. Supported Boards
 
@@ -21,12 +21,12 @@ Capture 16 kHz microphone PCM audio, compute peak/RMS/dBFS, and render a live VU
 ## 5. Architecture Diagram
 
 ```text
-bsp_audio_read() @ 16 kHz -> Peak/RMS/dBFS -> rb_vu_set_level() + rb_chart_push_frame()
+bsp_audio_init() + bsp_audio_read() @ 16 kHz -> Peak/RMS/dBFS -> waveform + 24-seg VU + metric cards
 ```
 
 ## 6. Source Code Walkthrough
 
-- `main/main.c` enables the microphone with 75% PGA gain, reads 256-frame blocks, computes Peak/RMS/dBFS, updates a 24-segment dBFS VU meter with peak hold, and plots subsampled waveform frames.
+- `main/main.c` initializes the audio codec (`bsp_audio_init()`), enables the microphone with 75% PGA gain, reads 256-frame blocks, and renders an infographic with a live waveform oscilloscope, 24-segment VU meter with peak-hold, and `PEAK` / `RMS` / `dBFS` cards.
 
 ## 7. SDK API Explanation
 

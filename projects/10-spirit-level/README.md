@@ -7,7 +7,7 @@ Compute conventional pitch/roll tilt angles from gravity and compare static phys
 ## 2. Learning Objectives
 
 - Compute pitch and roll using `atan2f()` on accelerometer components.
-- Drive `rb_level_t` bubble position from `ax/ay`.
+- Drive a large centered circular bubble infographic (`rbgfx`) directly from `ax/ay`.
 - Observe why simple gravity-based tilt breaks down during linear acceleration or shaking.
 
 ## 3. Supported Boards
@@ -21,12 +21,12 @@ Compute conventional pitch/roll tilt angles from gravity and compare static phys
 ## 5. Architecture Diagram
 
 ```text
-bsp_imu_read() -> atan2f(pitch, roll) + rb_level_set_accel_mps2() -> bubble + angle readout
+bsp_imu_read() -> atan2f(pitch, roll) + filtered ax/ay -> large bubble infographic + Acc/Gyro readouts
 ```
 
 ## 6. Source Code Walkthrough
 
-- `main/main.c` converts accelerometer readings into pitch/roll degrees and updates `rb_level_t` at 50 Hz.
+- `main/main.c` reads 50 Hz IMU accelerometer/gyro values, renders a large circular bullseye spirit-level bubble (`rbgfx`) in the center, and displays muted `ACC` / `GYRO` (X/Y/Z) and `Pitch` / `Roll` readouts around it.
 
 ## 7. SDK API Explanation
 
