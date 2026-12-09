@@ -5,7 +5,7 @@
  *   1. High-level rb_ai_service_t (manages 50 Hz IMU acquisition, ring buffer,
  *      windowing, and TFLite Micro + ESP-NN inference inside the closed-source SDK)
  *   2. Loading a Studio-deployed model from "tflm_models" flash partition with
- *      automatic fallback to the embedded 3-class demo model
+ *      automatic fallback to the embedded 4-class trained model (Idle/Shake/Circle/Lift)
  *   3. Displaying winning class, confidence, dynamic class score bars, and latency
  */
 #include <stdio.h>
@@ -17,7 +17,7 @@
 #include "robotos_ai.h"
 #include "robotos_ai_service.h"
 #include "robotos_sdk.h"
-#include "imu_demo_models.h"
+#include "trained_imu_model.h"
 #include "ui/display.h"
 #include "ui/gfx.h"
 
@@ -56,23 +56,25 @@ void app_main(void) {
 
     g_fallback_pkg = (rb_ai_model_package_t){
         .struct_size = sizeof(g_fallback_pkg), .format_version = 1,
-        .model_id = "imu-demo-3c", .model_version = "1.0.0",
+        .model_id = "imu-gesture-4c", .model_version = "1.0.0",
         .verify_digest = true, .modality = RB_AI_MODALITY_IMU,
         .feature_profile = RB_IMU_FEATURES_ID,
-        .model_bytes = k_imu_model_3c_tflite, .model_size = sizeof(k_imu_model_3c_tflite),
-        .arena_required_bytes = 24u * 1024u,
+        .model_bytes = k_trained_imu_4c_tflite, .model_size = sizeof(k_trained_imu_4c_tflite),
+        .arena_required_bytes = 64u * 1024u,
         .sample_rate_hz = 50, .window_samples = 100, .hop_ms = 200,
-        .smoothing_window = 1, .default_threshold = 0.55f, .class_count = 3,
+        .smoothing_window = 1, .default_threshold = 0.55f, .class_count = 4,
         .classes = {
             { .tensor_index = 0, .class_id = "idle",   .name = "idle",   .display_label = "Idle",
               .role = RB_AI_ROLE_BACKGROUND, .policy = RB_AI_POLICY_RESULT_ONLY, .threshold = 0.50f },
-            { .tensor_index = 1, .class_id = "rotate", .name = "rotate", .display_label = "Rotate",
-              .role = RB_AI_ROLE_ACTIVITY,   .policy = RB_AI_POLICY_STATE_TRANSITION, .threshold = 0.55f, .cooldown_ms = 300 },
-            { .tensor_index = 2, .class_id = "shake",  .name = "shake",  .display_label = "Shake",
-              .role = RB_AI_ROLE_ACTIVITY,   .policy = RB_AI_POLICY_STATE_TRANSITION, .threshold = 0.55f, .cooldown_ms = 300 },
+            { .tensor_index = 1, .class_id = "shake",  .name = "shake",  .display_label = "Shake",
+              .role = RB_AI_ROLE_COMMAND,    .policy = RB_AI_POLICY_ONE_SHOT, .threshold = 0.55f, .cooldown_ms = 500 },
+            { .tensor_index = 2, .class_id = "circle", .name = "circle", .display_label = "Circle",
+              .role = RB_AI_ROLE_COMMAND,    .policy = RB_AI_POLICY_ONE_SHOT, .threshold = 0.55f, .cooldown_ms = 500 },
+            { .tensor_index = 3, .class_id = "lift",   .name = "lift",   .display_label = "Lift",
+              .role = RB_AI_ROLE_COMMAND,    .policy = RB_AI_POLICY_ONE_SHOT, .threshold = 0.55f, .cooldown_ms = 500 },
         },
     };
-    memcpy(g_fallback_pkg.digest_sha256, k_imu_model_3c_sha256, RB_AI_SHA256_BYTES);
+    memcpy(g_fallback_pkg.digest_sha256, k_trained_imu_4c_sha256, RB_AI_SHA256_BYTES);
 
     rb_ai_service_config_t cfg = {
         .struct_size = sizeof(cfg),
@@ -82,11 +84,12 @@ void app_main(void) {
         .fallback_pkg = &g_fallback_pkg,
     };
     rb_ai_sub_t *sub = NULL;
-    if (rb_ai_service_create(&cfg, &g_svc) != ESP_OK ||
-        rb_ai_service_load_partition(g_svc, "tflm_models") != ESP_OK ||
-        rb_ai_on_result(rb_ai_service_get_ai(g_svc), on_motion_result, NULL, &sub) != ESP_OK ||
-        rb_ai_service_start(g_svc) != ESP_OK) {
-        printf("Motion AI init failed.\n");
+    esp_err_t err = rb_ai_service_create(&cfg, &g_svc);
+    if (err == ESP_OK) err = rb_ai_service_load_partition(g_svc, "tflm_models");
+    if (err == ESP_OK) err = rb_ai_on_result(rb_ai_service_get_ai(g_svc), on_motion_result, NULL, &sub);
+    if (err == ESP_OK) err = rb_ai_service_start(g_svc);
+    if (err != ESP_OK) {
+        printf("Motion AI init failed: %s (0x%x)\n", esp_err_to_name(err), (unsigned)err);
         return;
     }
 
