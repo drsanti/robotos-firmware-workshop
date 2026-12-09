@@ -1,5 +1,7 @@
 # 14 — Motion AI Callbacks
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Bind application actions to stable class IDs using `rb_ai_on_class_id()`, `ONE_SHOT` rearm, and state transitions.

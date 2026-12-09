@@ -1,5 +1,7 @@
 # 17 — Speech AI Callbacks
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Connect recognized speech keywords to real LCD, audio chime, and RGB LED actions using stable class IDs.

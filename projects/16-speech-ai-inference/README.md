@@ -1,5 +1,7 @@
 # 16 — Speech AI Inference
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Run standalone on-device keyword spotting (`rb_speech_init(NULL)`) and visualize full probability vectors.

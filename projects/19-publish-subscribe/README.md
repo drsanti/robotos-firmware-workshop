@@ -1,5 +1,7 @@
 # 19 — ROBOTOS Publish & Subscribe
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Run a real ROBOTOS middleware node with typed telemetry publication and host command subscription.

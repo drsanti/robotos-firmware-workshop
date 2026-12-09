@@ -1,5 +1,7 @@
 # 13 — Motion AI Inference
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Run on-device 50 Hz IMU preprocessing and quantized INT8 TFLite Micro + ESP-NN classification.

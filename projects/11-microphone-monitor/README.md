@@ -1,5 +1,7 @@
 # 11 — Microphone & Audio Visualization
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Capture 16 kHz microphone PCM audio, compute peak/RMS/dBFS, and render a live VU meter and waveform.

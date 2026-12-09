@@ -1,5 +1,7 @@
 # 20 — AI Event Telemetry
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Stream canonical typed AI recognition events (`'RBAE'` on `0x70`) from MCU to a real host subscriber.

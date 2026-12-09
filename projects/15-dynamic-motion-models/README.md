@@ -1,5 +1,7 @@
 # 15 — Dynamic Motion Models
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Hot-swap 4 embedded INT8 IMU models (`4c` real trained model by default, plus `2c` no-background, `3c`, and `5c` demonstration models) via touch UI without editing code.

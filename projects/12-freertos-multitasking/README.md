@@ -1,5 +1,7 @@
 # 12 — FreeRTOS Multitasking
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Demonstrate single-owner hardware tasks communicating through bounded FreeRTOS queues without blocking.

@@ -1,5 +1,7 @@
 # 18 — AI Smart Controller
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Combine capability-aware Edge AI (Motion on WS28P, Speech on ES3C28P) with an Arm/Disarm touch state machine.
