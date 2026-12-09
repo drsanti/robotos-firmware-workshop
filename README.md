@@ -44,15 +44,22 @@ Participants open any independent ESP-IDF project under `projects/`, follow the 
 
 ### Level 4 — Edge AI Development
 13. [13-motion-ai-inference](projects/13-motion-ai-inference/README.md) (`ws28p`) — 50 Hz IMU ring -> TFLite Micro + ESP-NN classification
-14. [14-motion-ai-callbacks](projects/14-motion-ai-callbacks/README.md) (`ws28p`) — Class-ID callbacks (`shake` audio, `rotate` LCD page), `ONE_SHOT` rearm
-15. [15-dynamic-motion-models](projects/15-dynamic-motion-models/README.md) (`ws28p`) — Touch-selectable 2c/3c/5c hot-swap & invalid-model recovery
-16. [16-speech-ai-inference](projects/16-speech-ai-inference/README.md) (`es3c28p`) — Standalone DS-CNN KWS (`rb_speech_init(NULL)`) & full score bars
+14. [14-motion-ai-callbacks](projects/14-motion-ai-callbacks/README.md) (`ws28p`) — Class-ID callbacks (`shake` audio, `circle` LCD page, `lift` chime), `ONE_SHOT` rearm
+15. [15-dynamic-motion-models](projects/15-dynamic-motion-models/README.md) (`ws28p`) — Touch-selectable trained 4c and structural demo 2c/3c/5c hot-swap & invalid-model recovery
+16. [16-speech-ai-inference](projects/16-speech-ai-inference/README.md) (`es3c28p`) — High-level KWS service & up to four visible score bars
 17. [17-speech-ai-callbacks](projects/17-speech-ai-callbacks/README.md) (`es3c28p`) — Dynamic keyword callbacks driving LCD, audio chime & RGB LED
 18. [18-ai-smart-controller](projects/18-ai-smart-controller/README.md) (`ws28p`, `es3c28p`) — Capability-aware AI + Arm/Disarm touch state machine
 
 ### Level 5 — Connected Firmware
 19. [19-publish-subscribe](projects/19-publish-subscribe/README.md) (`ws28p`, `es3c28p`) — `rb_node_t` COBS+CRC16 telemetry (`0x61`) & host LED command (`0x80`)
-20. [20-ai-event-telemetry](projects/20-ai-event-telemetry/README.md) (`ws28p`, `es3c28p`) — Canonical `'RBAE'` AI event stream (`0x70`) decoded by host subscriber
+20. [20-ai-event-telemetry](projects/20-ai-event-telemetry/README.md) (`ws28p`, `es3c28p`) — Canonical protobuf AI event stream (`RSP_MSG_ML_EVENT`, `0x2E`) decoded by host subscriber
+
+## Learning resources
+
+- [Learning roadmap — all 20 source code walkthroughs](docs/LEARNING-ROADMAP.md)
+- [Instructor guide — teaching prompts and observation activities](docs/INSTRUCTOR-GUIDE.md)
+
+Each project has a `SOURCE-CODE.md` companion with architecture, code walkthrough, engineering principles, runtime observations and knowledge checks.
 
 ## Documentation & Status
 
