@@ -1,0 +1,7 @@
+# Workshop implementation instructions
+
+Build the complete public ROBOTOS firmware workshop as specified in README.md, WORKSHOP.md and docs/PROJECT-CATALOG.md, LAYOUT.md, DISTRIBUTION.md and ACCEPTANCE.md.
+
+This is a guided exploration, not a coding exercise. Participants open an independent ESP-IDF project in VS Code, listen to source walkthrough, build, flash, monitor and observe. No manual edits or file creation. Every delivered project must be complete, readable, and capability-aware, with working defaults and matching README. Do not deliver skeletons as completed applications.
+
+Reuse approved SDK components, examples and model artifacts from the firmware maintainers. Coordinate with firmware agent for the exact binary SDK, preview v0.4.1 candidate, real evaluated models and missing runtime features. Do not expose private core source. Do not copy an old firmware binary and relabel it. Implement 20 projects in catalog order, prioritize classroom projects and prepare the shared distribution, preview tool and host demo tooling. Validate board presets in the actual ESP-IDF extension, builds from public-only package, and hardware results. Record evidence in docs/STATUS.md. Keep implementation focused, continue independent work without routine confirmation; ask only for missing hardware, approved artifacts, or a genuine authorization boundary. Do not modify GitHub CI or publish unverified binaries/models/releases. Do not erase device data without explicit authorization.
