@@ -1,0 +1,59 @@
+# 11 — Microphone & Audio Visualization
+
+## 1. Project Overview
+
+Capture 16 kHz microphone PCM audio, compute peak/RMS/dBFS, and render a live VU meter and waveform.
+
+## 2. Learning Objectives
+
+- Check `BOARD_CAP_MIC` and enable codec ADC via `bsp_mic_enable(1)`.
+- Read stereo `int16_t` PCM frames with `bsp_audio_read()`.
+- Compute Peak, RMS, and `dBFS = 20*log10(RMS/32768)` and drive `rb_vu_t` + `rb_chart_t`.
+
+## 3. Supported Boards
+
+- ES3C28P only (`es3c28p`)
+
+## 4. Hardware Requirements
+
+- USB-C data cable, ES3C28P board (onboard microphone).
+
+## 5. Architecture Diagram
+
+```text
+bsp_audio_read() @ 16 kHz -> Peak/RMS/dBFS -> rb_vu_set_level() + rb_chart_push_frame()
+```
+
+## 6. Source Code Walkthrough
+
+- `main/main.c` enables the microphone with 75% PGA gain, reads 256-frame blocks, computes Peak/RMS/dBFS, updates a 24-segment dBFS VU meter with peak hold, and plots subsampled waveform frames.
+
+## 7. SDK API Explanation
+
+- `bsp_mic_enable() / bsp_mic_gain() / bsp_audio_read()`: Configures and reads 16 kHz microphone PCM frames.
+- `rb_vu_set_level()`: Updates segmented dBFS VU bar and decaying peak-hold marker.
+
+## 8. VS Code Build, Flash, and Monitor Instructions
+
+1. Open **VS Code** (`File > Open Folder...`) and select `projects/11-microphone-monitor/` (not the repository root).
+2. This project defaults automatically to **`es3c28p`**.
+3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
+4. Click **ESP-IDF: Build** (or run `idf.py build`).
+5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
+6. Close the Monitor before flashing another project.
+
+> No manual source edits, CMake arguments, or config-file edits are required.
+
+## 9. Expected Hardware Behavior
+
+Speaking or clapping near the ES3C28P lights up the segmented dBFS VU meter and draws live acoustic waveforms on the chart.
+
+## 10. Runtime Experiments (No Source Edits)
+
+- Compare quiet room baseline (`~ -50 dBFS`), normal speech, and a sharp clap (observe peak-hold decay).
+
+## 11. Troubleshooting
+
+- **Build cannot find SDK**: Keep `projects/11-microphone-monitor/` inside the workshop repository so `../../sdk` resolves cleanly.
+- **Serial port busy**: Close any running ESP-IDF Monitor, `host_event_monitor.py`, or RobotOS Studio connection before flashing.
+- **Wrong board flashed**: Confirm your board SKU (`ws28p` vs `es3c28p`) before selecting the project configuration.

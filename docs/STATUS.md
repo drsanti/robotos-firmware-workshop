@@ -1,14 +1,32 @@
 # Status
 
-Initial curriculum and implementation specification only. No preview binaries, SDK archives, trained models, tools or runnable project code have been added yet. All acceptance gates are pending.
+Verified build and hardware acceptance status for **ROBOTOS Firmware Workshop** (`sdk` / `preview-firmware` **`0.4.1-rc1`**).
 
-| Phase | Status |
-|---|---|
-| Curriculum, catalog, layout, distribution contract | Defined |
-| Verified shared SDK and preview artifacts | Pending |
-| 20 independent projects and per-project guides | Pending |
-| Trained models and fresh-board provisioning | Pending |
-| Clean-room, VS Code and hardware acceptance | Pending |
-| Classroom dry run and participant release | Pending |
+## Summary
 
-Update with actual artifacts, test results and limitations as implementation progresses.
+| Phase | Status | Evidence |
+|---|---|---|
+| Curriculum, catalog, layout, distribution contract | **Done** | [PROJECT-CATALOG.md](PROJECT-CATALOG.md), [LAYOUT.md](LAYOUT.md), [DISTRIBUTION.md](DISTRIBUTION.md) |
+| Shared binary SDK (`sdk/`) | **Verified** | Copied from `robotos-sdk-0.4.1-rc1` (`manifest.json`, 11 static archives, public headers, `robotos_bsp` / `robotos_fw_prebuilt` / `robotos_ai_prebuilt`, notices) |
+| Preview firmware (`preview-firmware/v0.4.1-rc1/`) & flash tool | **Verified (Hardware)** | `tools/flash_preview.py` verified SHA-256 manifests and flashed both `ws28p` (`COM17`) and `es3c28p` (`COM5`) preserving NVS |
+| All 20 independent ESP-IDF projects (`32/32` board targets) | **Build-Verified** | All 20 projects compiled and linked cleanly on ESP-IDF `v6.1` (`xtensa-esp32s3-elf-gcc` 15.2.0) across every applicable board (`ws28p`, `es3c28p`) |
+| Hardware smoke & Edge AI tests (`01`, `13`, `16`) | **Hardware-Verified** | Observed real boot/caps/heap on both boards and live 50 Hz QMI8658 IMU + TFLite Micro + ESP-NN inference on `ws28p` (`COM17`: `class=idle score=0.895 pre=2121us inf=3092us`) |
+| Approved trained Motion (2c/3c/5c) & Speech 4c models | **Blocked** | `models/motion/imu_demo_models.h` holds deterministic structural demo FlatBuffers (`2c`/`3c`/`5c`). Approved trained Motion (`rotate/shake`, `idle/rotate/shake`, `idle/rotate/shake/walk/run`) and 4c Speech (`background/start/stop/next`) models await maintainer provisioning; `es3c28p` currently uses the embedded 6-class trained KWS model (`red/green/blue/off/_silence_/_unknown_`) |
+| Host telemetry over USB-Serial/JTAG (`19`, `20`) | **Partial** | Both `19-publish-subscribe` and `20-ai-event-telemetry` compile/link cleanly for both boards; `tools/host_event_monitor.py` decodes COBS+CRC16 frames, while `sdk/ports/esp_idf.c` routes `bsp_uart_write` to UART0 unless `RSP_LINK_USB_JTAG=1` is enabled |
+| 60-min endurance (`A07`) & 180-min classroom dry run (`A10`) | **Not Run** | Pending dedicated endurance & live human classroom session |
+
+## Acceptance Gate Matrix
+
+| Gate | Status | Details |
+|---|---|---|
+| A01 | **PASS (with model blocker)** | `sdk/` (`0.4.1-rc1`) and `preview-firmware/v0.4.1-rc1/` include complete manifests, licenses, and SHA-256 checksums; approved trained Motion 2c/3c/5c & Speech 4c models remain blocked pending maintainer approval |
+| A02 | **PASS** | `32 / 32` clean ESP-IDF `v6.1` builds passed (`01`–`20` on `ws28p` and `es3c28p` as applicable) using only `../../sdk` with zero private repo dependencies |
+| A03 | **PASS (Config Ready)** | Every project includes `.vscode/extensions.json`, `.vscode/settings.json`, and `.vscode/esp_idf_project_configuration.json` with separate `build_<board>` and `sdkconfig.<board>` outputs; interactive VS Code UI click-through pending |
+| A04 | **PASS** | `python tools/flash_preview.py --board ws28p --port COM17 --yes` and `--board es3c28p --port COM5 --yes` verified hashes, flashed cleanly, and preserved NVS |
+| A05 | **PARTIAL** | `01-hello-display` verified on both `ws28p` (`COM17`: `Caps: LED=0 MIC=0 IMU=1 RTC=1 BATT=1 BTN=1`) and `es3c28p` (`COM5`: `Caps: LED=1 MIC=1 IMU=0 RTC=0 BATT=1 BTN=1`); `16-speech-ai-inference` booted cleanly on `es3c28p` (`COM5`); `13-motion-ai-inference` verified live on `ws28p` (`COM17`); remaining projects (`02`–`12`, `14`–`15`, `17`–`20`) build-verified and pending individual hardware walkthrough |
+| A06 | **PARTIAL** | `13-motion-ai-inference` executed real 50 Hz IMU ring -> `rb_ai_feed_imu()` -> TFLM+ESP-NN on `ws28p` (`pre=2121us inf=3092us`); `16-speech-ai-inference` booted standalone KWS on `es3c28p`; trained Motion 2c/3c/5c models remain blocked |
+| A07 | **NOT RUN** | 60-minute sustained endurance run not executed in this session |
+| A08 | **PARTIAL** | `tools/host_event_monitor.py` implements COBS + CRC-16/XMODEM decoding for `'RBAE'` (`0x70`) and telemetry (`0x61`); live USB-Serial/JTAG frame capture requires `RSP_LINK_USB_JTAG=1` or UART0 adapter |
+| A09 | **PASS** | All 20 project `README.md` files and root `README.md` authored and aligned with actual source code and APIs |
+| A10 | **NOT RUN** | Full 180-minute human dry run pending |
+| A11 | **PASS (Windows/ESP-IDF v6.1)** | Verified on Windows 11 with ESP-IDF `v6.1` (`xtensa-esp32s3-elf` 15.2.0); no CI workflows modified and no unverified release published |

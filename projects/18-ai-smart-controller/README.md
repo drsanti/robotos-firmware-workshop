@@ -1,0 +1,58 @@
+# 18 — AI Smart Controller
+
+## 1. Project Overview
+
+Combine capability-aware Edge AI (Motion on WS28P, Speech on ES3C28P) with an Arm/Disarm touch state machine.
+
+## 2. Learning Objectives
+
+- Select AI modality dynamically using `bsp_caps()` (`BOARD_CAP_IMU` vs. `BOARD_CAP_MIC`).
+- Gate inference/actuation cleanly with `rb_ai_start()` and `rb_ai_stop()` via a touch button.
+- Ensure disarmed mode never triggers spurious actions.
+
+## 3. Supported Boards
+
+- Both (`ws28p`, `es3c28p`)
+
+## 4. Hardware Requirements
+
+- USB-C data cable, WS28P (IMU) or ES3C28P (Mic).
+
+## 5. Architecture Diagram
+
+```text
+bsp_caps() -> IMU (ws28p) or Speech (es3c28p) -> Arm/Disarm FSM -> LCD + LED
+```
+
+## 6. Source Code Walkthrough
+
+- `main/main.c` configures Motion AI on WS28P or Speech AI on ES3C28P, displays the active modality and `ARMED / DISARMED` state, and lets the user toggle arming via a touch button.
+
+## 7. SDK API Explanation
+
+- `rb_ai_start() / rb_ai_stop()`: Starts and pauses AI inference/event dispatch cleanly.
+
+## 8. VS Code Build, Flash, and Monitor Instructions
+
+1. Open **VS Code** (`File > Open Folder...`) and select `projects/18-ai-smart-controller/` (not the repository root).
+2. Select **`ws28p`** or **`es3c28p`** using the **ESP-IDF: Select Project Configuration** command in VS Code.
+3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
+4. Click **ESP-IDF: Build** (or run `idf.py build`).
+5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
+6. Close the Monitor before flashing another project.
+
+> No manual source edits, CMake arguments, or config-file edits are required.
+
+## 9. Expected Hardware Behavior
+
+Boot shows `State:ARMED` and active modality (`IMU` or `MIC`). Tapping `DISARM CONTROLLER` stops triggers and sets LED dim red; tapping `ARM CONTROLLER` resumes.
+
+## 10. Runtime Experiments (No Source Edits)
+
+- Disarm the controller, shake or speak a keyword (verify `Triggers` stays frozen), then re-arm and trigger an action.
+
+## 11. Troubleshooting
+
+- **Build cannot find SDK**: Keep `projects/18-ai-smart-controller/` inside the workshop repository so `../../sdk` resolves cleanly.
+- **Serial port busy**: Close any running ESP-IDF Monitor, `host_event_monitor.py`, or RobotOS Studio connection before flashing.
+- **Wrong board flashed**: Confirm your board SKU (`ws28p` vs `es3c28p`) before selecting the project configuration.

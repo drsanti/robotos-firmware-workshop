@@ -1,0 +1,789 @@
+{
+  "sdk_version": "0.4.1-rc1",
+  "abi_version": "0x00010000",
+  "source_sha": "71f08dc87b3a52015caf996c6f3ce38a0c4c063b",
+  "target": "esp32s3",
+  "supported_boards": [
+    "es3c28p",
+    "ws28p"
+  ],
+  "idf_version": "6.1.0",
+  "artifacts": {
+    "API.md": {
+      "sha256": "f769a56a487d090f6d47da4348807d111580e0b05088b272e072348f13cf1b28",
+      "bytes": 29205
+    },
+    "CHANGELOG.md": {
+      "sha256": "9676fdf93c7f43bb52ab6d6d961f675c73893f480d7f3a210f226ac283a7fb71",
+      "bytes": 7511
+    },
+    "components/robotos_ai_prebuilt/CMakeLists.txt": {
+      "sha256": "c7c1b407e8b2e1ca9247413a891a755b34360f1cd7a1d425fbb2cf9340d8cc68",
+      "bytes": 870
+    },
+    "components/robotos_bsp/CMakeLists.txt": {
+      "sha256": "20569a482dde19c6db502c2c32692c7386ebd8793207ea32ce39f12559fe8c6a",
+      "bytes": 1158
+    },
+    "components/robotos_fw_prebuilt/CMakeLists.txt": {
+      "sha256": "ed646f7db38b8f1f9ace769c84fe8d083b8230e559595e923dfaea08f6ff06ba",
+      "bytes": 702
+    },
+    "docs/ARCHITECTURE-API.md": {
+      "sha256": "9f74279f08d8472ce44bb370399280744e1c197a4a27f38c595fa7a32b4e552b",
+      "bytes": 3945
+    },
+    "docs/MODEL-EVENT-CONTRACT.md": {
+      "sha256": "86736e324a6f5db5b6b55e8d3339f000993a7a3b07bde1fb19764c3481b28e0e",
+      "bytes": 6108
+    },
+    "docs/README.md": {
+      "sha256": "024cd12a07dc92c776507483c7b89041dcdd28671865f86310fbfaae08ae3c6e",
+      "bytes": 1240
+    },
+    "docs/REQUIREMENTS.md": {
+      "sha256": "156f122f315ec70608d63a06268739d02be810aeb01c49576f3d678c99cbef77",
+      "bytes": 5114
+    },
+    "docs/WORKSHOP.md": {
+      "sha256": "ee787afbe66c2ef32fafd4a7eb72998cc50191cd772436266436bd249cc0c016",
+      "bytes": 2338
+    },
+    "examples/minimal/bsp_stub.c": {
+      "sha256": "f0ae22ad2ed48c8cb8fa66c8e57b4748c03fa29162b44a55a764e9454029b358",
+      "bytes": 1544
+    },
+    "examples/minimal/main.c": {
+      "sha256": "f8bc790c694f406d2bbbb0c7a5eec62b83c095d50f99e776a1fdbf0bdc61c18d",
+      "bytes": 2059
+    },
+    "examples/minimal/README.md": {
+      "sha256": "048e09ebb7474d67c216c6fb203f5c33f908cddeaeb9635ea65aae0f549533fc",
+      "bytes": 1059
+    },
+    "examples/sdk_workshop/01_hello_device/CMakeLists.txt": {
+      "sha256": "c4a5097eb21a4f190c04eec7722ae1b478f4cb2344b24d8bfdd26a4cd0b8c2dd",
+      "bytes": 631
+    },
+    "examples/sdk_workshop/01_hello_device/main/CMakeLists.txt": {
+      "sha256": "8061e9b8b56e10d91ade8c161baee7717e590191fdcab119807134f7dc0ccf0d",
+      "bytes": 155
+    },
+    "examples/sdk_workshop/01_hello_device/main/main.c": {
+      "sha256": "b735bdb902f713eebb55cf9083b3c148aa639eac5975495f6cb6d451b40bbfd0",
+      "bytes": 2372
+    },
+    "examples/sdk_workshop/01_hello_device/sdkconfig.defaults": {
+      "sha256": "281c511d812833f9ebbf2bde5dcd571892084967e842d02d4004a0060e37e13e",
+      "bytes": 443
+    },
+    "examples/sdk_workshop/02_interactive_lcd_touch/CMakeLists.txt": {
+      "sha256": "439c21159d9f58d037ab58bcf696f7b6b1a9071ca4d3e7237715cec4bbf58ec1",
+      "bytes": 640
+    },
+    "examples/sdk_workshop/02_interactive_lcd_touch/main/CMakeLists.txt": {
+      "sha256": "8061e9b8b56e10d91ade8c161baee7717e590191fdcab119807134f7dc0ccf0d",
+      "bytes": 155
+    },
+    "examples/sdk_workshop/02_interactive_lcd_touch/main/main.c": {
+      "sha256": "c7b1aeabd74b42117355b0a0b2ad715ec193d3cbed80a9b643910f5093c68a1b",
+      "bytes": 3263
+    },
+    "examples/sdk_workshop/02_interactive_lcd_touch/sdkconfig.defaults": {
+      "sha256": "281c511d812833f9ebbf2bde5dcd571892084967e842d02d4004a0060e37e13e",
+      "bytes": 443
+    },
+    "examples/sdk_workshop/03_sensor_dashboard/CMakeLists.txt": {
+      "sha256": "af700d97ebf77fc3fef2ee28002adc6c9efcfa1881616e464bb5f80af10d1fd3",
+      "bytes": 635
+    },
+    "examples/sdk_workshop/03_sensor_dashboard/main/CMakeLists.txt": {
+      "sha256": "8061e9b8b56e10d91ade8c161baee7717e590191fdcab119807134f7dc0ccf0d",
+      "bytes": 155
+    },
+    "examples/sdk_workshop/03_sensor_dashboard/main/main.c": {
+      "sha256": "1853865013b35c9fa9ab2d671e80eac7514c8ad164bf291d05c3f82f3369222d",
+      "bytes": 2834
+    },
+    "examples/sdk_workshop/03_sensor_dashboard/sdkconfig.defaults": {
+      "sha256": "281c511d812833f9ebbf2bde5dcd571892084967e842d02d4004a0060e37e13e",
+      "bytes": 443
+    },
+    "examples/sdk_workshop/04_standalone_motion_ai/CMakeLists.txt": {
+      "sha256": "6f1af4c671340ba854a9c2fc4507fdde8a7c0a8616c44cffb37044d768ad3dfb",
+      "bytes": 639
+    },
+    "examples/sdk_workshop/04_standalone_motion_ai/main/CMakeLists.txt": {
+      "sha256": "8061e9b8b56e10d91ade8c161baee7717e590191fdcab119807134f7dc0ccf0d",
+      "bytes": 155
+    },
+    "examples/sdk_workshop/04_standalone_motion_ai/main/main.c": {
+      "sha256": "77da8bedbf5a33b4c96196df03d069061e83c8ade6f4ae00532ad0fc7a7a39d8",
+      "bytes": 6308
+    },
+    "examples/sdk_workshop/04_standalone_motion_ai/sdkconfig.defaults": {
+      "sha256": "281c511d812833f9ebbf2bde5dcd571892084967e842d02d4004a0060e37e13e",
+      "bytes": 443
+    },
+    "examples/sdk_workshop/05_motion_ai_callbacks/CMakeLists.txt": {
+      "sha256": "5a2fdd229effeb1e4734ab5805c375e50060c28cfbd69f4fd896547784777eee",
+      "bytes": 638
+    },
+    "examples/sdk_workshop/05_motion_ai_callbacks/main/CMakeLists.txt": {
+      "sha256": "8061e9b8b56e10d91ade8c161baee7717e590191fdcab119807134f7dc0ccf0d",
+      "bytes": 155
+    },
+    "examples/sdk_workshop/05_motion_ai_callbacks/main/main.c": {
+      "sha256": "9f722207210b095d0eda15b8d722bd4192a88fdb6e2e68a8bcf852307b9d5825",
+      "bytes": 4956
+    },
+    "examples/sdk_workshop/05_motion_ai_callbacks/sdkconfig.defaults": {
+      "sha256": "281c511d812833f9ebbf2bde5dcd571892084967e842d02d4004a0060e37e13e",
+      "bytes": 443
+    },
+    "examples/sdk_workshop/06_standalone_speech_ai/CMakeLists.txt": {
+      "sha256": "1177f1e169ce8fa42fc8517101a74144cb8a81a9e45bf5825f66e228a8f006c1",
+      "bytes": 639
+    },
+    "examples/sdk_workshop/06_standalone_speech_ai/main/CMakeLists.txt": {
+      "sha256": "8061e9b8b56e10d91ade8c161baee7717e590191fdcab119807134f7dc0ccf0d",
+      "bytes": 155
+    },
+    "examples/sdk_workshop/06_standalone_speech_ai/main/main.c": {
+      "sha256": "cb492814469085a6340469958d8a7226a3d725e7666a8e764f4a8f77469e93c9",
+      "bytes": 6222
+    },
+    "examples/sdk_workshop/06_standalone_speech_ai/sdkconfig.defaults": {
+      "sha256": "281c511d812833f9ebbf2bde5dcd571892084967e842d02d4004a0060e37e13e",
+      "bytes": 443
+    },
+    "examples/sdk_workshop/07_speech_ai_callbacks/CMakeLists.txt": {
+      "sha256": "9a334621847fb7080468b4a1410694f367a64b54e18ece1c45417a1bb9366b53",
+      "bytes": 638
+    },
+    "examples/sdk_workshop/07_speech_ai_callbacks/main/CMakeLists.txt": {
+      "sha256": "8061e9b8b56e10d91ade8c161baee7717e590191fdcab119807134f7dc0ccf0d",
+      "bytes": 155
+    },
+    "examples/sdk_workshop/07_speech_ai_callbacks/main/main.c": {
+      "sha256": "8978e4cecf8ea7c3536478e7bc58f76d3d7c4b5d60c59ed1799ee894f07e329d",
+      "bytes": 4094
+    },
+    "examples/sdk_workshop/07_speech_ai_callbacks/sdkconfig.defaults": {
+      "sha256": "281c511d812833f9ebbf2bde5dcd571892084967e842d02d4004a0060e37e13e",
+      "bytes": 443
+    },
+    "examples/sdk_workshop/08_ai_controlled_outputs/CMakeLists.txt": {
+      "sha256": "fae9199304ae6913aba9021cd7f9503d906f4a3eddb1684e8295511d2a378eb1",
+      "bytes": 640
+    },
+    "examples/sdk_workshop/08_ai_controlled_outputs/main/CMakeLists.txt": {
+      "sha256": "8061e9b8b56e10d91ade8c161baee7717e590191fdcab119807134f7dc0ccf0d",
+      "bytes": 155
+    },
+    "examples/sdk_workshop/08_ai_controlled_outputs/main/main.c": {
+      "sha256": "8c7dd1a4baebe0e233d697e05eab3dff7496c54bbcfddfa74f9f4920528f24e9",
+      "bytes": 7753
+    },
+    "examples/sdk_workshop/08_ai_controlled_outputs/sdkconfig.defaults": {
+      "sha256": "281c511d812833f9ebbf2bde5dcd571892084967e842d02d4004a0060e37e13e",
+      "bytes": 443
+    },
+    "examples/sdk_workshop/09_typed_ai_events/CMakeLists.txt": {
+      "sha256": "f6baf5a90ada08ab373c1ce8432db51e451d3e75cb3ab3d8e40b5abed0c40bd8",
+      "bytes": 634
+    },
+    "examples/sdk_workshop/09_typed_ai_events/main/CMakeLists.txt": {
+      "sha256": "8061e9b8b56e10d91ade8c161baee7717e590191fdcab119807134f7dc0ccf0d",
+      "bytes": 155
+    },
+    "examples/sdk_workshop/09_typed_ai_events/main/main.c": {
+      "sha256": "95b6e1682188c6b239e35cd365744572fa6f7483bbd563c6824a737be3f2da04",
+      "bytes": 4694
+    },
+    "examples/sdk_workshop/09_typed_ai_events/sdkconfig.defaults": {
+      "sha256": "281c511d812833f9ebbf2bde5dcd571892084967e842d02d4004a0060e37e13e",
+      "bytes": 443
+    },
+    "examples/sdk_workshop/10_custom_model_diagnostics/CMakeLists.txt": {
+      "sha256": "67af2f18d2328815b78db075d452e3e44f5b586ed5b105e3d8d16628cd7c3eaa",
+      "bytes": 643
+    },
+    "examples/sdk_workshop/10_custom_model_diagnostics/main/CMakeLists.txt": {
+      "sha256": "8061e9b8b56e10d91ade8c161baee7717e590191fdcab119807134f7dc0ccf0d",
+      "bytes": 155
+    },
+    "examples/sdk_workshop/10_custom_model_diagnostics/main/main.c": {
+      "sha256": "6b4a8456890b00f11156e7528fd0df3d3931dad70e4709b52942452ac074d3e8",
+      "bytes": 6112
+    },
+    "examples/sdk_workshop/10_custom_model_diagnostics/sdkconfig.defaults": {
+      "sha256": "281c511d812833f9ebbf2bde5dcd571892084967e842d02d4004a0060e37e13e",
+      "bytes": 443
+    },
+    "examples/sdk_workshop/models/imu_demo_models.h": {
+      "sha256": "dd48645d2da22c57269e0af9dbcda51dae1a02b366804644143e6537b3d4a160",
+      "bytes": 60979
+    },
+    "examples/sdk_workshop/README.md": {
+      "sha256": "402a197b812b35d4ffac32d28fde2ac0c8b48f127eb2f90c04b2f0f68581792e",
+      "bytes": 1999
+    },
+    "include/firmware-esp32-s3-dev/ai/afe_speech_v1.h": {
+      "sha256": "a6a6d4dccbfa0280cf9d3180dd89a250cb9245b9c5904344fd02f2947a7590f6",
+      "bytes": 957
+    },
+    "include/firmware-esp32-s3-dev/ai/afe_speech_v1_mel.h": {
+      "sha256": "3f4756507350239753e4a5808d0be70e135c8f8427fe4f1f6fa251214b4cb119",
+      "bytes": 1186
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_centroids.h": {
+      "sha256": "e611ea686d56a75ef33ecab51660b7eed9169f15b8f917db459b5ab42d4da912",
+      "bytes": 1412
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_event.h": {
+      "sha256": "3e830203363f8da256900ef2ef38e009d65b40bd828f59ab21a9d47fdfa3222c",
+      "bytes": 1639
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_feat.h": {
+      "sha256": "07c6db949c2b186b62724676513a23220716d76dc047525c930174dd078db92e",
+      "bytes": 934
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_gate.h": {
+      "sha256": "e873bf9a4eefc956debe918322bbe0482328a74eaf28fde4e37e81e2a63889af",
+      "bytes": 1547
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_graph.h": {
+      "sha256": "f22d68b4ddc6b95b8854774e69bc4462f45b1a9950960069ee65b15e9bab5441",
+      "bytes": 2411
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_invoke.h": {
+      "sha256": "4be6d47bd19e4879d8af900218bafd7d7915793011feec756ef16635295f978b",
+      "bytes": 1853
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_model.h": {
+      "sha256": "4439c43a2df6118171303adc1e557bc46a2b88324041665ba74dc31422ab60ef",
+      "bytes": 1325
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_nodes.h": {
+      "sha256": "8b56bc3fcadcb5f5805bbd3fe6fe4ea9df1556f69c95c173a5cb59cc994aebd9",
+      "bytes": 1732
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_preroll.h": {
+      "sha256": "55276d576e14a0367a862ee7b0d5fb633bb8b01540835cc26ecdd5826012a2c0",
+      "bytes": 914
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_probe.h": {
+      "sha256": "7075c456cc6159995bc4960f86307030a1e3716241b28c085d2071315caef620",
+      "bytes": 1739
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_profile.h": {
+      "sha256": "834f6677637064f0cba87a19005b5a6e0ffd36010fd1b98314220fedc6da6479",
+      "bytes": 814
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_status.h": {
+      "sha256": "22d9404d5adf51f8e4f351d95fefa15d3a90225bed9b5489f735444cacb88a4e",
+      "bytes": 1600
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_tflite.h": {
+      "sha256": "53cafaaf433cfbe757e5604b8bfb6f41a58f27866475c866d467c5e3b54a8d08",
+      "bytes": 744
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_tflite_v2.h": {
+      "sha256": "3b06e4bde642953f262d5f69bbb27da7dffa8f792b2d0770052e2395f4d55f51",
+      "bytes": 1751
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_vad.h": {
+      "sha256": "3711beddf2ab5bfed35c904802f2667406000ea61965e4abecc766c84e657a0b",
+      "bytes": 3887
+    },
+    "include/firmware-esp32-s3-dev/ai/ml_vad_refine.h": {
+      "sha256": "7eba46817075c3ce88f06c5acf67252e8a42cd70dc160350a48c33592a5481ee",
+      "bytes": 1170
+    },
+    "include/firmware-esp32-s3-dev/ai/robotos_ai.h": {
+      "sha256": "fdacd86c35ff6e03b1ee07db305316973124cb5bc30418e14618b34254c1913e",
+      "bytes": 4847
+    },
+    "include/firmware-esp32-s3-dev/ai/robotos_ai_model.h": {
+      "sha256": "84855ad0a87282a3b1caee6281af818728114a353dc5b4f8873cfa9c0bfb3614",
+      "bytes": 3049
+    },
+    "include/firmware-esp32-s3-dev/ai/robotos_ai_proto.h": {
+      "sha256": "e5de3919d965b14e84124e8c7517561a8bce2fbe7b910a658cb3d1a6849afbdd",
+      "bytes": 1061
+    },
+    "include/firmware-esp32-s3-dev/ai/robotos_imu.h": {
+      "sha256": "22133adb3a6fb60002def6fad9bb5c4a3ca84221720683c7f2cd264ce4c62abc",
+      "bytes": 1827
+    },
+    "include/firmware-esp32-s3-dev/ai/robotos_imu_features.h": {
+      "sha256": "3fa4e810b0707665c6878789e8a8d5b750c2b65d91064233781e6f6e68a3f297",
+      "bytes": 1110
+    },
+    "include/firmware-esp32-s3-dev/ai/robotos_kws_features.h": {
+      "sha256": "9dd679681eb5e59a1f7912779c15d465e93afeddecc1636cd2c57667bc3fcb56",
+      "bytes": 1861
+    },
+    "include/firmware-esp32-s3-dev/ai/robotos_sdk.h": {
+      "sha256": "9cf322cfaf0f74dc7344c8f48d145394b7782c2a740433ed8be3dcd6a9d8144f",
+      "bytes": 2620
+    },
+    "include/firmware-esp32-s3-dev/ai/robotos_speech.h": {
+      "sha256": "294599e4c50114dfedd94aae5441d261110e4c4f7d07ed4b4fa14953602ffe80",
+      "bytes": 2680
+    },
+    "include/firmware-esp32-s3-dev/ai/robotos_tflm.h": {
+      "sha256": "2a68b79407e258c850dcb9037c8fcf927b7bd23e1ccf77a24843f58f7174195a",
+      "bytes": 2697
+    },
+    "include/firmware-esp32-s3-dev/bsp.h": {
+      "sha256": "b5c95b2bd3bdeaf25420c3180f6444e4c79c9f95bd91e9d98c63784accc9101e",
+      "bytes": 10604
+    },
+    "include/firmware-esp32-s3-dev/middleware/ble_nus.h": {
+      "sha256": "b3f204c677489dd178bcfdbb5d06634bf77f0490e8027759208772d287b4f616",
+      "bytes": 3394
+    },
+    "include/firmware-esp32-s3-dev/middleware/drawcmd.h": {
+      "sha256": "54b042e3161609957041d8c3cc1c3801ccd2cfc90aea4d1cadd3a7af21537897",
+      "bytes": 2592
+    },
+    "include/firmware-esp32-s3-dev/middleware/executor.h": {
+      "sha256": "7854c4e089e8939fbe576651b64115a0e1559a6e3240a880e933851042f529d6",
+      "bytes": 1182
+    },
+    "include/firmware-esp32-s3-dev/middleware/fx/fx.h": {
+      "sha256": "a6e3f09025dd303ed4f904e5f3bec2286dcf35ea8b8a3f3d27d65beb5f13f546",
+      "bytes": 1260
+    },
+    "include/firmware-esp32-s3-dev/middleware/key.h": {
+      "sha256": "4fb770584bb02aa7c04917b8219408d7046a8bd20455b7b363c481a871c8ac55",
+      "bytes": 2681
+    },
+    "include/firmware-esp32-s3-dev/middleware/maprange.h": {
+      "sha256": "74ee0d975d9c17822c06feb60c31103a64d0a37968960c2a8aaabadc4d78ed4b",
+      "bytes": 2255
+    },
+    "include/firmware-esp32-s3-dev/middleware/params.h": {
+      "sha256": "c576665edc5d4c21d3f9f3dc188e727e633e2787a51a22a16263cb1f37e491d2",
+      "bytes": 2325
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_ble.h": {
+      "sha256": "6b9c584a2c9b5aa3c008784455c44b124f16e6f775783f8ee68dba8ddd500827",
+      "bytes": 105
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_cmd.h": {
+      "sha256": "7011c62a54fc1c9f9a30b460a59563bf25567a27188980b723f81fa10a643493",
+      "bytes": 262
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_draw.h": {
+      "sha256": "a4c7e673be9debf1ec7cbf10303a05e0d21d0290a4971810c50d5af7c9ffc467",
+      "bytes": 214
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_fx.h": {
+      "sha256": "c5480702eecd66409307a513827e8b5d9586e69648df6267524c6a704b343e87",
+      "bytes": 253
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_key.h": {
+      "sha256": "b85537333f448825c238abd19c9409ee1b758075956611019601a44402d4c508",
+      "bytes": 245
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_map.h": {
+      "sha256": "d74e2b6e5500d4af6bbbaa9bad08fe1d1f104e8a570051196b6388651d6e1c03",
+      "bytes": 106
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_mic.h": {
+      "sha256": "51db45557d5e7a24d8563ace94dbbda206ace05a8b6bc01d2f84bba3a0835d44",
+      "bytes": 107
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_mod.h": {
+      "sha256": "a64dea5c96c8c5a65cfed5925121de62297e047e762520e67e8b8866d7054568",
+      "bytes": 322
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_param.h": {
+      "sha256": "552fb8f9ffc9cb060c3e91b8b06370c1873fa15b07a4df173b7b77a184ae634e",
+      "bytes": 253
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_rtc.h": {
+      "sha256": "9d4f2290642edf6db5c790674587fc6aa84e97260ec6eaebc7960ade59de87eb",
+      "bytes": 202
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_sfx.h": {
+      "sha256": "139a11bc559582ea67b532a179af13360be87c269032fbbe7d19172a7e7edbe6",
+      "bytes": 473
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_touch.h": {
+      "sha256": "2a9cb8fee047a51040e66096d9354dbd0732e73bc97a6ab5d76217a0c058ccb2",
+      "bytes": 254
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_ui.h": {
+      "sha256": "5eb217aee988a2daa468d47d2c22a5830c7c666d34a78ed44407995a281ff09f",
+      "bytes": 202
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_uplink.h": {
+      "sha256": "02911589f8bcd156f3d5852cf5fedcaa511e86a8cc5ef5b590d83ac3259cac54",
+      "bytes": 260
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_wave.h": {
+      "sha256": "7330dcab9e62d4bb2181dbdc8035ed36b96cd3732b091be821f911bd7341cefe",
+      "bytes": 208
+    },
+    "include/firmware-esp32-s3-dev/middleware/rb_zlink.h": {
+      "sha256": "993f0d108dbaa76d90111741fc88dd42eec2067ea3c4acf2a6850c2231575657",
+      "bytes": 107
+    },
+    "include/firmware-esp32-s3-dev/middleware/registry.h": {
+      "sha256": "a04809f0c12fc9ef7cd9b62fce8fae99650a3b3b8eb078872101b6c7bb67a543",
+      "bytes": 2550
+    },
+    "include/firmware-esp32-s3-dev/middleware/rtc.h": {
+      "sha256": "52d336be6350fc3895e59f066c6d5da8acb1038fe0319f1c86b0b80366710167",
+      "bytes": 1076
+    },
+    "include/firmware-esp32-s3-dev/middleware/sound/adsr.h": {
+      "sha256": "d93d7528c8a23bf57313c22cf8c459d89d99bf42b0e43a28ff3c6ce596086306",
+      "bytes": 1203
+    },
+    "include/firmware-esp32-s3-dev/middleware/sound/biquad.h": {
+      "sha256": "5cb490a35f0dc3cbbdd4ad5870c604f6f9bbd3113c46c34981b997383b9cf69c",
+      "bytes": 1046
+    },
+    "include/firmware-esp32-s3-dev/middleware/sound/delay.h": {
+      "sha256": "f5e53b8bb60c95b7c4ffa237f7b39a82e96d806e27b48ec7ee0479f506bed1db",
+      "bytes": 1021
+    },
+    "include/firmware-esp32-s3-dev/middleware/sound/fx_sfx.h": {
+      "sha256": "8765879e9cdec8d97f37b0b0cc77622db3de53cb414d1c573ed1942e767ee118",
+      "bytes": 730
+    },
+    "include/firmware-esp32-s3-dev/middleware/sound/mic.h": {
+      "sha256": "db1334bf338563b713663dd25f76952c4dc87437f6bae5969f6d7b7538c72797",
+      "bytes": 3278
+    },
+    "include/firmware-esp32-s3-dev/middleware/sound/seq.h": {
+      "sha256": "7e72a705b34151f631722b4639eb39106ccf9ae96f66af67d9ef06739540ee13",
+      "bytes": 1960
+    },
+    "include/firmware-esp32-s3-dev/middleware/sound/softclip.h": {
+      "sha256": "e47a5032f49f27dd9f7ef02524db75e184d7656703c06fe6f50addf0d61381ea",
+      "bytes": 669
+    },
+    "include/firmware-esp32-s3-dev/middleware/sound/sound.h": {
+      "sha256": "e3bc10bfd2db7d63ac1489dab749af7a156025bf4b21bddb1d6be3a1ef210446",
+      "bytes": 1542
+    },
+    "include/firmware-esp32-s3-dev/middleware/sound/vco.h": {
+      "sha256": "a63fda3efe88f76e82caa2c67c14ff7fb23b4453d3d56456570328f2984073a0",
+      "bytes": 1304
+    },
+    "include/firmware-esp32-s3-dev/middleware/stdcmd.h": {
+      "sha256": "76a820b29a8ac855d1de823700ccc4d286bb575899fcb1c41700a1c4fa55bb92",
+      "bytes": 2230
+    },
+    "include/firmware-esp32-s3-dev/middleware/touch.h": {
+      "sha256": "0cc34dab74e6888b9b4410ec008657fc74096867420c06908565904416af838c",
+      "bytes": 2915
+    },
+    "include/firmware-esp32-s3-dev/middleware/uicmd.h": {
+      "sha256": "3b675a279b36b4df44ad203fdbf3e6a7c81bc1b461b33b057ff079774f82a33c",
+      "bytes": 1171
+    },
+    "include/firmware-esp32-s3-dev/middleware/uplink.h": {
+      "sha256": "ac2889b8a6be60b2ae685d4434b96baf789619acedcef94a0fb691920616e7bd",
+      "bytes": 2048
+    },
+    "include/firmware-esp32-s3-dev/middleware/wave.h": {
+      "sha256": "f862228b4ff60ab091e321ba29ea26276197a9bd41f8939831395e3f9a4188b5",
+      "bytes": 4068
+    },
+    "include/firmware-esp32-s3-dev/middleware/zlink.h": {
+      "sha256": "8784ac770b0e34b1a8c17a8d7bc46ef49c3e20d9ab0210ae6d4f987ac86473d9",
+      "bytes": 3219
+    },
+    "include/firmware-esp32-s3-dev/middleware/zpeer.h": {
+      "sha256": "ff6f223b1df659e436862e95a2256c4d7fbc0d15dd3f36deaf51d4c71ba5352c",
+      "bytes": 3401
+    },
+    "include/firmware-esp32-s3-dev/protocol.h": {
+      "sha256": "2fdb1e0dd3db75764f0d9fac3e9b95f4a8060621a06fe2d11c3c7461d03e77e2",
+      "bytes": 11105
+    },
+    "include/firmware-esp32-s3-dev/rb.h": {
+      "sha256": "e7736852d4236ba35f81940962dedc2b303831f32382744f8c842dd8b35bb67e",
+      "bytes": 7475
+    },
+    "include/firmware-esp32-s3-dev/rb_barchart.h": {
+      "sha256": "caa7374eb681ab78e60dbefcac6344a83d2cde2032947a3e428373682182e9cc",
+      "bytes": 5053
+    },
+    "include/firmware-esp32-s3-dev/rb_button.h": {
+      "sha256": "78c6eebef14ff19d2c2254f98bfaf91ebad48e99010e41b4e48de3110241afdd",
+      "bytes": 3462
+    },
+    "include/firmware-esp32-s3-dev/rb_chart.h": {
+      "sha256": "5fd75705e0867d1e3f9020e99b3db6c466fac222eea91f4c6105ed75ccd582e9",
+      "bytes": 5250
+    },
+    "include/firmware-esp32-s3-dev/rb_checkbox.h": {
+      "sha256": "7bc32f5995c940d10bbf6690115188a0ede72d3bd8cfeac56361797e94220d0d",
+      "bytes": 2505
+    },
+    "include/firmware-esp32-s3-dev/rb_gauge.h": {
+      "sha256": "18059d8110d5700e5e4f1508d86d46185e974165b38e2ea29ef165329b64681d",
+      "bytes": 4008
+    },
+    "include/firmware-esp32-s3-dev/rb_imu_readout.h": {
+      "sha256": "d1a78c1bc8c33c56cb984908b024eb42ca0019d3fea0eb8b6fd1d1123823a969",
+      "bytes": 1863
+    },
+    "include/firmware-esp32-s3-dev/rb_label.h": {
+      "sha256": "78de5fc4457d3100f1f85a1f4de9dd3cbec52ed4a455769475f9f22e2196238a",
+      "bytes": 2031
+    },
+    "include/firmware-esp32-s3-dev/rb_led.h": {
+      "sha256": "e206dc12c5a84670aeb7ced1a445de000a9371b49bf238f6580dfe683ba45800",
+      "bytes": 1782
+    },
+    "include/firmware-esp32-s3-dev/rb_level.h": {
+      "sha256": "2e0de75d2576d5899e70f149c18ad9465dac8814fe9d7660e1f33c27efc8ff30",
+      "bytes": 1788
+    },
+    "include/firmware-esp32-s3-dev/rb_progress.h": {
+      "sha256": "fb95be8d444258e8a46686a00e5057f856451b6e3c840fa4aaae759b9e53fb2e",
+      "bytes": 2954
+    },
+    "include/firmware-esp32-s3-dev/rb_radio.h": {
+      "sha256": "9a7e07d6b588fe1bcaa6e9913cbb810bb13370af404698d8dd1e588af86de459",
+      "bytes": 3057
+    },
+    "include/firmware-esp32-s3-dev/rb_screen.h": {
+      "sha256": "2e008c3c88bce16cd7ac1bdd24f1d97aac0c13ddce8963c62d424708792b0c7f",
+      "bytes": 2928
+    },
+    "include/firmware-esp32-s3-dev/rb_serial.h": {
+      "sha256": "9e3d2331361517201786c872d5b057e1aa263c25c87c4fd1ab9ff0b84366a710",
+      "bytes": 949
+    },
+    "include/firmware-esp32-s3-dev/rb_slider.h": {
+      "sha256": "51545259def4e4257af31762fbde7d2684675a5428477efa28f9223a78240c81",
+      "bytes": 3704
+    },
+    "include/firmware-esp32-s3-dev/rb_style.h": {
+      "sha256": "26102fe0dc28c6eca10641f611f46b56adfbb050d93d9c58324b74d4852f69d7",
+      "bytes": 1088
+    },
+    "include/firmware-esp32-s3-dev/rb_switch.h": {
+      "sha256": "d95af0c9acbd28d9c1588db37badd83772c67ec01bd516252f22b90a905bbdd1",
+      "bytes": 2737
+    },
+    "include/firmware-esp32-s3-dev/rb_term.h": {
+      "sha256": "2094709d35789d07d15cbf2dd46a964c8e88f03a981ce2cbbd3c152649616da5",
+      "bytes": 5117
+    },
+    "include/firmware-esp32-s3-dev/rb_version.h": {
+      "sha256": "c0c7e6ab250f1795bf426c12ba713b189bb70d067c1d4838bdd576732ab75762",
+      "bytes": 766
+    },
+    "include/firmware-esp32-s3-dev/rb_vu.h": {
+      "sha256": "32d758f5c46ccaebfd17ce61ac5f1b4c9d70a8ff7e7ab3526723d1881134c03c",
+      "bytes": 4469
+    },
+    "include/firmware-esp32-s3-dev/robotos_proto/envelope.pb.h": {
+      "sha256": "53a9a01b328951bf0d3f509af7208ad3e7b0fe5664a61028320a80dcd7c2492a",
+      "bytes": 4445
+    },
+    "include/firmware-esp32-s3-dev/robotos_proto/imu.pb.h": {
+      "sha256": "bd74931a3b8e93b2f2759d80e386aefef255b48434e90672d8bdf6d08f879a06",
+      "bytes": 3296
+    },
+    "include/firmware-esp32-s3-dev/serial_app.h": {
+      "sha256": "c30f8c2f8a3dcd1f03dd1105bef722cd64776a049c6658b43d6ffe3ec35cf169",
+      "bytes": 1354
+    },
+    "include/firmware-esp32-s3-dev/serial_proto/pb.h": {
+      "sha256": "6fdd2d1b199eb421170fc89fabf940a90bc9736534d92026b0f8c458afc2da25",
+      "bytes": 259
+    },
+    "include/firmware-esp32-s3-dev/serial_proto/serial.pb.h": {
+      "sha256": "83e8acb2dc7ba692b307988f63e53c65635e9c7581890e6afba1b906d7495218",
+      "bytes": 58310
+    },
+    "include/firmware-esp32-s3-dev/serial_proto/serial_proto.h": {
+      "sha256": "aeaa991235de48c207b51b117828590c210debdd2f11cbeedf4e1ccb6bf9e582",
+      "bytes": 1308
+    },
+    "include/firmware-esp32-s3-dev/ui/display.h": {
+      "sha256": "0f30375c5eaad306ccd10bcbc88cd774af219cce58f8fb47b5d2af54f03e6705",
+      "bytes": 1460
+    },
+    "include/firmware-esp32-s3-dev/ui/font8x16.h": {
+      "sha256": "63bcaf3a88f262757fa12b96388d9e44b30ae62a653ef9af33b0d338348f3346",
+      "bytes": 10108
+    },
+    "include/firmware-esp32-s3-dev/ui/gfx.h": {
+      "sha256": "0dbb24f0bb3dc6882b0f9c0661cd27f4c8dac51702249d342ace549c6fc82935",
+      "bytes": 4130
+    },
+    "include/firmware-esp32-s3-dev/vendor/nanopb/pb.h": {
+      "sha256": "8cceb4abf46bc1df7f2e7ccb9ab87f84e509f9bfa5733f5ce1f70e7dbc82d18f",
+      "bytes": 44072
+    },
+    "include/firmware-esp32-s3-dev/vendor/nanopb/pb_common.h": {
+      "sha256": "6495a691aca68d6973f2274b5dd54b74fbb57f6b019c45fff255a857fe1abcfd",
+      "bytes": 1677
+    },
+    "include/firmware-esp32-s3-dev/vendor/nanopb/pb_decode.h": {
+      "sha256": "1747746e5961de5789bcf0795588da0790cd18b2e4e706ad9c7099a0fa1cc83f",
+      "bytes": 7870
+    },
+    "include/firmware-esp32-s3-dev/vendor/nanopb/pb_encode.h": {
+      "sha256": "9aa00fee4ff08adf0da16e33a55be08810ea657800a648dc78f82e89c60c10cf",
+      "bytes": 7176
+    },
+    "lib/libespressif__esp-nn.a": {
+      "sha256": "b7071d7d18f0669c267da9bf6ce33cc06919643876a15a224ff3bb3780b56c28",
+      "bytes": 1372924
+    },
+    "lib/libespressif__esp-tflite-micro.a": {
+      "sha256": "12791eb3908e4d9710435279987350ee88678f0dccf697e60177316541a25828",
+      "bytes": 59661848
+    },
+    "lib/librobotos_ai.a": {
+      "sha256": "f60ea811bda0260dd364f123e21a9a4064d936326a77ee94a3d321823d394abd",
+      "bytes": 258034
+    },
+    "lib/librobotos_fw.a": {
+      "sha256": "629f792da9be2e1487946f09a440715b0f23b4fe560376184b7a782dd81f8d80",
+      "bytes": 2222456
+    },
+    "lib/librobotos_imu.a": {
+      "sha256": "71a47969409bbd54ecfdf9c52dc6ee692ec03be2af2fdc4c2902e26b43211dbd",
+      "bytes": 24602
+    },
+    "lib/librobotos_imu_features.a": {
+      "sha256": "7d001a108f920ef84c8bf9b4e2b47b81e12f9f0ddec8ecc903c44d6cf842b0b9",
+      "bytes": 17812
+    },
+    "lib/librobotos_kws_features.a": {
+      "sha256": "cb455ee1803f52f84906efcce19f89a1cf03b7dd31651c15f0d2f838166e3270",
+      "bytes": 34718
+    },
+    "lib/librobotos_ml.a": {
+      "sha256": "e40088ce3a3dfe6eeae5bde17921a38a57a21b46c6bc2068fd7ec31f48d5c635",
+      "bytes": 635082
+    },
+    "lib/librobotos_speech.a": {
+      "sha256": "c9b2f40fe6c2bf72460d68039a861b8c9ef4010dede872f9ac8c5c723f325d26",
+      "bytes": 237880
+    },
+    "lib/librobotos_tflm.a": {
+      "sha256": "d1d5569ba1675729277fb12b525db2bf17e4dab6534d362bf264f2341989e92e",
+      "bytes": 2839852
+    },
+    "lib/libzenoh_pico.a": {
+      "sha256": "e4e5da02c27120f5f1cb245eb4c1ea5564fab8e1e2f009a16505e5ac510c1b90",
+      "bytes": 6331374
+    },
+    "LICENSE-APACHE": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    "LICENSE-MIT": {
+      "sha256": "8cffc555949493be9bb301a48a7e5cdba1e6f079e34958c4a4ddecbd8ec25d24",
+      "bytes": 1064
+    },
+    "models/imu_demo_models.h": {
+      "sha256": "dd48645d2da22c57269e0af9dbcda51dae1a02b366804644143e6537b3d4a160",
+      "bytes": 60979
+    },
+    "ports/bare_metal.c": {
+      "sha256": "9fa5bc0209b66c70e29a944cfa28b428f48408ebd49cdfa05a358bbb2a12c598",
+      "bytes": 5355
+    },
+    "ports/boards/es3c28p/battery.c": {
+      "sha256": "4a188a5d8c1faab7dcc7b1998638a7bb9b3392883bbe928210c2eb358e400d60",
+      "bytes": 2121
+    },
+    "ports/boards/es3c28p/bsp.c": {
+      "sha256": "213743ae5864fc2afebc5a5def8d1941cbfc4f8a1c099ead402b39204543efdd",
+      "bytes": 4382
+    },
+    "ports/boards/es3c28p/bsp_pins.h": {
+      "sha256": "176de8ae37098d8fd99c13189b258b3d3809f2a8c460f5b99c30a5981fda3a59",
+      "bytes": 817
+    },
+    "ports/boards/es3c28p/es8311.c": {
+      "sha256": "036448c27d765413f023db53124981194be32face0f76c5a3d7500873e09335c",
+      "bytes": 9681
+    },
+    "ports/boards/es3c28p/ft6336.c": {
+      "sha256": "e2e158a85b422b34221642c637c3f211831690d2fe7770339ee8b9ff33c8f5f8",
+      "bytes": 3133
+    },
+    "ports/boards/es3c28p/ili9341.c": {
+      "sha256": "9926af6edbbef3344e9963d8d30199885ea0f51eb80c498033c25348b48146c7",
+      "bytes": 12427
+    },
+    "ports/boards/ws28p/battery.c": {
+      "sha256": "ae49827381708db3e7a39ae49e2be9b0d94021b68c9a049f35d85bc9bc2dfa1e",
+      "bytes": 2103
+    },
+    "ports/boards/ws28p/bsp.c": {
+      "sha256": "4a0355732a48837d472951f8da3d0ab4278fe582612d1adb1a29ac233a494754",
+      "bytes": 3825
+    },
+    "ports/boards/ws28p/bsp_pins.h": {
+      "sha256": "3defa156c1c2fdc40ef74c2b3c9f587e337d4884d8b7e6a9d6cc37120f2cf3ea",
+      "bytes": 1050
+    },
+    "ports/boards/ws28p/cst3xx.c": {
+      "sha256": "f5cc3faee7fca3397c5d2451ecd22f20c1a775070234c365ee145dfc7ea09ab0",
+      "bytes": 6723
+    },
+    "ports/boards/ws28p/pcf85063.c": {
+      "sha256": "2f31830892e89dc90e99ad46a94db772e970216a06628ccde0a1e56247cd6e76",
+      "bytes": 2441
+    },
+    "ports/boards/ws28p/pcm5101.c": {
+      "sha256": "871780c905d5b8212838dfcff3f1f7916f7cc1f50e63763feb56e6a544d8a3cd",
+      "bytes": 3854
+    },
+    "ports/boards/ws28p/qmi8658.c": {
+      "sha256": "874a38ee2ba71543efe449c41ba7ffad0571360560d8515149d293545d38cb9e",
+      "bytes": 3053
+    },
+    "ports/boards/ws28p/st7789.c": {
+      "sha256": "b33beafde93d9074acc440b396e1052ade4f90de598ea1275765b9aaac4b59c7",
+      "bytes": 10629
+    },
+    "ports/esp32s3_ble.h": {
+      "sha256": "e8685eb4064c40dd1ac0e5a19e4bebedb0e3ea7883d76d073399f1a02651188e",
+      "bytes": 1376
+    },
+    "ports/esp32s3_bsp.h": {
+      "sha256": "3f9134e9ed5ece2cc2e6beb03d1ef245604c68ca6464c2e9904806fb4b4deddc",
+      "bytes": 872
+    },
+    "ports/esp_idf.c": {
+      "sha256": "1bc91c5714c3863cfb9959149f62cd4ab46e9963ed9bc33fece3f15e7484cf56",
+      "bytes": 6944
+    },
+    "ports/p0_profile.h": {
+      "sha256": "aa63e3eab1cb2ff6cce5a6f271253c97368fd7072d14235bb6de2a8d906a7450",
+      "bytes": 308
+    },
+    "ports/psoc_mtb.c": {
+      "sha256": "c4f9ca65c67c46f18354632db4445f23cfec3b781253f2043d06430f66183299",
+      "bytes": 5797
+    },
+    "ports/zpeer_null.c": {
+      "sha256": "bafd25c55a36fa494a300b47ae508a44fa9b2cb61b59d71ea22dba9adb49a71d",
+      "bytes": 1501
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "sha256": "2ed024f57871c9c05c3daa4e6fdfa1fec184216b14da362bcfb47ef8db01c5e9",
+      "bytes": 1755
+    }
+  }
+}

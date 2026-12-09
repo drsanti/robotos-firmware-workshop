@@ -1,0 +1,58 @@
+# 09 — IMU Data Monitor
+
+## 1. Project Overview
+
+Acquire 6-axis IMU readings in SI units (`m/s^2` and `rad/s`) at 50 Hz and plot live acceleration.
+
+## 2. Learning Objectives
+
+- Verify `BOARD_CAP_IMU` before accessing IMU APIs.
+- Read 3-axis accelerometer (`m/s^2`) and 3-axis gyroscope (`rad/s`) via `bsp_imu_read()`.
+- Plot 3 channels simultaneously on `rb_chart_t`.
+
+## 3. Supported Boards
+
+- WS28P only (`ws28p`)
+
+## 4. Hardware Requirements
+
+- USB-C data cable, WS28P board (6-axis QMI8658 IMU).
+
+## 5. Architecture Diagram
+
+```text
+bsp_imu_read(acc, gyro) @ 50 Hz -> rb_chart_push_frame(3 ch) + numeric SI readouts
+```
+
+## 6. Source Code Walkthrough
+
+- `main/main.c` reads `bsp_imu_read()` every 20 ms (50 Hz), pushes `[ax, ay, az]` to a 3-channel history chart (`-20..+20 m/s^2`), and refreshes numeric `m/s^2` and `rad/s` labels.
+
+## 7. SDK API Explanation
+
+- `bsp_imu_read(acc, gyro)`: Reads calibrated 6-axis SI units: `accel_mps2[3]` and `gyro_rads[3]`.
+
+## 8. VS Code Build, Flash, and Monitor Instructions
+
+1. Open **VS Code** (`File > Open Folder...`) and select `projects/09-imu-monitor/` (not the repository root).
+2. This project defaults automatically to **`ws28p`**.
+3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
+4. Click **ESP-IDF: Build** (or run `idf.py build`).
+5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
+6. Close the Monitor before flashing another project.
+
+> No manual source edits, CMake arguments, or config-file edits are required.
+
+## 9. Expected Hardware Behavior
+
+Resting flat shows ~`9.81 m/s^2` on Z and ~`0 rad/s` on gyro. Tilting or rotating the board moves the 3 plotted curves in real time.
+
+## 10. Runtime Experiments (No Source Edits)
+
+- Place the board flat, then rotate 90 degrees onto each edge to see `+9.81` / `-9.81 m/s^2` shift between X, Y, and Z.
+
+## 11. Troubleshooting
+
+- **Build cannot find SDK**: Keep `projects/09-imu-monitor/` inside the workshop repository so `../../sdk` resolves cleanly.
+- **Serial port busy**: Close any running ESP-IDF Monitor, `host_event_monitor.py`, or RobotOS Studio connection before flashing.
+- **Wrong board flashed**: Confirm your board SKU (`ws28p` vs `es3c28p`) before selecting the project configuration.

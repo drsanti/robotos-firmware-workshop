@@ -1,0 +1,11 @@
+{
+  "ws28p": {
+    "build": {
+      "compileArgs": [
+        "-DBOARD=ws28p"
+      ],
+      "buildDirectoryPath": "${workspaceFolder}/build_ws28p",
+      "sdkconfigFilePath": "${workspaceFolder}/sdkconfig.ws28p"
+    }
+  }
+}

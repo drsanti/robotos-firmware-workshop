@@ -1,0 +1,33 @@
+{
+  "modality": "imu",
+  "feature_profile": "imu_stats_v1",
+  "sample_rate_hz": 50,
+  "window_samples": 100,
+  "input_shape": [1, 100, 6],
+  "input_dtype": "int8",
+  "output_dtype": "int8",
+  "header": "imu_demo_models.h",
+  "header_sha256": "dd48645d2da22c57269e0af9dbcda51dae1a02b366804644143e6537b3d4a160",
+  "provenance": "deterministic_structural_demo_flatbuffers",
+  "trained_human_dataset_models_status": "blocked_pending_maintainer_approval",
+  "models": [
+    {
+      "symbol": "k_imu_model_2c_tflite",
+      "bytes": 2308,
+      "class_count": 2,
+      "demo_classes": ["rotate", "shake"]
+    },
+    {
+      "symbol": "k_imu_model_3c_tflite",
+      "bytes": 2940,
+      "class_count": 3,
+      "demo_classes": ["idle", "rotate", "shake"]
+    },
+    {
+      "symbol": "k_imu_model_5c_tflite",
+      "bytes": 4204,
+      "class_count": 5,
+      "demo_classes": ["idle", "rotate", "shake", "walk", "run"]
+    }
+  ]
+}

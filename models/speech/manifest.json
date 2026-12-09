@@ -1,0 +1,17 @@
+{
+  "modality": "speech",
+  "feature_profile": "kws_fft_mel_v1",
+  "sample_rate_hz": 16000,
+  "hop_ms": 20,
+  "input_shape": [1, 49, 40, 1],
+  "input_dtype": "int8",
+  "output_dtype": "int8",
+  "embedded_in_archive": "sdk/lib/librobotos_speech.a",
+  "active_trained_model": {
+    "model_id": "speech-kws-active",
+    "bytes": 19240,
+    "class_count": 6,
+    "classes": ["red", "green", "blue", "off", "_silence_", "_unknown_"]
+  },
+  "requested_4c_model_status": "blocked_pending_maintainer_approval (background/start/stop/next)"
+}

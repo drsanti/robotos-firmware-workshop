@@ -1,0 +1,31 @@
+{
+  "version": "0.4.1-rc1",
+  "board": "es3c28p",
+  "target": "esp32s3",
+  "idf_version": "6.1.0",
+  "source_sha": "47ab442",
+  "preserve_nvs_default": true,
+  "flash_offsets": {
+    "0x0": "bootloader/bootloader.bin",
+    "0x8000": "partition_table/partition-table.bin",
+    "0x10000": "robotos_board.bin"
+  },
+  "files": {
+    "bootloader/bootloader.bin": {
+      "sha256": "cb537f176094b8cd7114727d84c0c52abbdc90f54e3050dd8a5c33a52455f634",
+      "bytes": 21120
+    },
+    "partition_table/partition-table.bin": {
+      "sha256": "3930e424680081ffcd30c2e0caf488d15ff780d843d1ec6a4b1b98b6f7ef1c50",
+      "bytes": 3072
+    },
+    "robotos_board.bin": {
+      "sha256": "81d0db1008f64fcd545ee6ea4c458fd904b5402e0eb8bd6e64806f548665883e",
+      "bytes": 1652448
+    },
+    "flasher_args.json": {
+      "sha256": "3c83dc568102c4fd9c510088ed1ace140d407ecf297638bdd46f8e46d1c294e9",
+      "bytes": 943
+    }
+  }
+}

@@ -1,0 +1,60 @@
+# 05 — Sound & Music
+
+## 1. Project Overview
+
+Use the ROBOTOS sound DSP chain (`rb_sfx_vco_t` + `rb_sfx_adsr_t`) to synthesize melodies and effects.
+
+## 2. Learning Objectives
+
+- Build a pull-model audio pipeline using `rb_sfx_stage_t` and `rb_sfx_chain()`.
+- Shape notes with Attack-Decay-Sustain-Release (`rb_sfx_adsr_t`) envelopes.
+- Trigger multi-note melodies and frequency-swept sound effects from touch buttons.
+
+## 3. Supported Boards
+
+- Both (`ws28p`, `es3c28p`)
+
+## 4. Hardware Requirements
+
+- USB-C data cable, WS28P or ES3C28P board with speaker.
+
+## 5. Architecture Diagram
+
+```text
+Touch Button -> g_request -> synth_task -> VCO + ADSR chain -> rb_sfx_pcm16() -> bsp_audio_write()
+```
+
+## 6. Source Code Walkthrough
+
+- `main/main.c` plays an 8-note welcome melody on boot and provides a 2x2 grid (`Melody`, `Chime`, `Laser`, `Alert`) using triangle, sine, and square VCO shapes with ADSR envelopes.
+
+## 7. SDK API Explanation
+
+- `rb_sfx_vco_init() / rb_sfx_vco_set_freq()`: Configures oscillator waveform and frequency.
+- `rb_sfx_adsr_init() / rb_sfx_adsr_gate()`: Applies ADSR amplitude envelope to avoid clicks.
+- `rb_sfx_chain()`: Evaluates an array of DSP stages per sample.
+
+## 8. VS Code Build, Flash, and Monitor Instructions
+
+1. Open **VS Code** (`File > Open Folder...`) and select `projects/05-sound-and-music/` (not the repository root).
+2. Select **`ws28p`** or **`es3c28p`** using the **ESP-IDF: Select Project Configuration** command in VS Code.
+3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
+4. Click **ESP-IDF: Build** (or run `idf.py build`).
+5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
+6. Close the Monitor before flashing another project.
+
+> No manual source edits, CMake arguments, or config-file edits are required.
+
+## 9. Expected Hardware Behavior
+
+Plays an 8-note melody on boot; tapping `Melody`, `Chime`, `Laser`, or `Alert` triggers distinct synthesized audio effects.
+
+## 10. Runtime Experiments (No Source Edits)
+
+- Compare the timbre of `Melody` (triangle), `Chime` (sine), and `Laser` (swept square wave).
+
+## 11. Troubleshooting
+
+- **Build cannot find SDK**: Keep `projects/05-sound-and-music/` inside the workshop repository so `../../sdk` resolves cleanly.
+- **Serial port busy**: Close any running ESP-IDF Monitor, `host_event_monitor.py`, or RobotOS Studio connection before flashing.
+- **Wrong board flashed**: Confirm your board SKU (`ws28p` vs `es3c28p`) before selecting the project configuration.

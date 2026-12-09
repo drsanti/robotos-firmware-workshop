@@ -1,0 +1,58 @@
+# 10 — Digital Spirit Level
+
+## 1. Project Overview
+
+Compute conventional pitch/roll tilt angles from gravity and compare static physics vs. dynamic motion.
+
+## 2. Learning Objectives
+
+- Compute pitch and roll using `atan2f()` on accelerometer components.
+- Drive `rb_level_t` bubble position from `ax/ay`.
+- Observe why simple gravity-based tilt breaks down during linear acceleration or shaking.
+
+## 3. Supported Boards
+
+- WS28P only (`ws28p`)
+
+## 4. Hardware Requirements
+
+- USB-C data cable, WS28P board (6-axis IMU).
+
+## 5. Architecture Diagram
+
+```text
+bsp_imu_read() -> atan2f(pitch, roll) + rb_level_set_accel_mps2() -> bubble + angle readout
+```
+
+## 6. Source Code Walkthrough
+
+- `main/main.c` converts accelerometer readings into pitch/roll degrees and updates `rb_level_t` at 50 Hz.
+
+## 7. SDK API Explanation
+
+- `rb_level_set_accel_mps2()`: Maps `ax, ay` (`m/s^2`) to a clamped `+-1g` spirit-level bubble.
+
+## 8. VS Code Build, Flash, and Monitor Instructions
+
+1. Open **VS Code** (`File > Open Folder...`) and select `projects/10-spirit-level/` (not the repository root).
+2. This project defaults automatically to **`ws28p`**.
+3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
+4. Click **ESP-IDF: Build** (or run `idf.py build`).
+5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
+6. Close the Monitor before flashing another project.
+
+> No manual source edits, CMake arguments, or config-file edits are required.
+
+## 9. Expected Hardware Behavior
+
+Tilting the board smoothly moves the bubble toward the raised side and updates Pitch/Roll degrees. Shaking horizontally makes the bubble jump even when the board stays flat.
+
+## 10. Runtime Experiments (No Source Edits)
+
+- Hold the board flat and slide it briskly left/right: observe false tilt angles caused by linear acceleration (`a_linear + g`).
+
+## 11. Troubleshooting
+
+- **Build cannot find SDK**: Keep `projects/10-spirit-level/` inside the workshop repository so `../../sdk` resolves cleanly.
+- **Serial port busy**: Close any running ESP-IDF Monitor, `host_event_monitor.py`, or RobotOS Studio connection before flashing.
+- **Wrong board flashed**: Confirm your board SKU (`ws28p` vs `es3c28p`) before selecting the project configuration.

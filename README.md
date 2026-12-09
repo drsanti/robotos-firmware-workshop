@@ -2,22 +2,61 @@
 
 **Understand. Build. Flash. Explore.**
 
-A three-hour guided exploration of embedded firmware and on-device Edge AI using ESP-IDF, Visual Studio Code and the ROBOTOS binary SDK.
+A three-hour guided exploration of embedded firmware and on-device Edge AI using ESP-IDF v6.1, Visual Studio Code, and the ROBOTOS binary SDK (`0.4.1-rc1`).
 
-> **Development status: preparation in progress.** The curriculum is defined; the verified student SDK, preview firmware, models and runnable projects will be added after acceptance. Do not use this repository as a ready-to-flash classroom bundle yet.
+Participants open any independent ESP-IDF project under `projects/`, follow the source-code walkthrough, build, flash, monitor, and observe real hardware behavior. **No manual source edits, file creation, model training, or configuration-file edits are required.**
 
-Participants open an independent ESP-IDF project, listen to the instructor's source-code walkthrough, build, flash, monitor and observe real hardware behavior. No manual source edits, file creation, model training or configuration-file edits are required.
+## Supported Boards
 
-Supported board tracks: WS28P (IMU) and ES3C28P (microphone). Both share LCD, touch and audio output. The planned catalog includes 20 projects and a board-specific v0.4.1 preview firmware package. The classroom path selects a subset; the rest are self-study reference applications.
+| Board SKU | Target | Sensors & Actuators |
+|---|---|---|
+| `ws28p` | ESP32-S3 | 320x240 LCD, Capacitive Touch, Audio Speaker, Physical Buttons, 6-axis IMU |
+| `es3c28p` | ESP32-S3 | 320x240 LCD, Capacitive Touch, Audio Speaker, Microphone, Addressable RGB LED |
 
-## Start here
+## Quick Start
 
-- [Getting started](GETTING-STARTED.md)
-- [Project catalog](docs/PROJECT-CATALOG.md)
-- [Three-hour lesson plan](WORKSHOP.md)
-- [Repository and project layout](docs/LAYOUT.md)
-- [Binary SDK and model distribution](docs/DISTRIBUTION.md)
-- [Acceptance and readiness](docs/ACCEPTANCE.md)
-- [Development instructions](AGENTS.md)
+1. Read [Getting Started](GETTING-STARTED.md) and the [3-Hour Lesson Plan](WORKSHOP.md).
+2. Flash the verified preview firmware (`v0.4.1-rc1`, preserves NVS by default):
+   ```bash
+   python tools/flash_preview.py --board ws28p --port COM17
+   ```
+3. Open **any single folder** under `projects/` in VS Code (`File > Open Folder...`), choose the board configuration (`ws28p` or `es3c28p` where both are supported), then run **ESP-IDF: Build → Flash → Monitor**.
 
-All proprietary SDK implementation remains outside this repository. The participant bundle will contain approved binary libraries, public headers, distributable board ports/models, example application source, documentation and verified preview images.
+## Project Catalog (20 Independent Projects)
+
+### Level 1 — Basic Firmware Development
+1. [01-hello-display](projects/01-hello-display/README.md) (`ws28p`, `es3c28p`) — BSP init, board caps, SDK versions, LCD & LED
+2. [02-basic-graphics](projects/02-basic-graphics/README.md) (`ws28p`, `es3c28p`) — Coordinates, RGB565, lines, shapes, arcs
+3. [03-button-input](projects/03-button-input/README.md) (`ws28p`, `es3c28p`) — Debounced hardware buttons, edge counter, touch fallback
+4. [04-audio-generator](projects/04-audio-generator/README.md) (`ws28p`, `es3c28p`) — 16 kHz PCM sine wave generator with touch frequency selector
+5. [05-sound-and-music](projects/05-sound-and-music/README.md) (`ws28p`, `es3c28p`) — SDK VCO + ADSR DSP chain melody & sound effects
+
+### Level 2 — Embedded UI Development
+6. [06-touch-input](projects/06-touch-input/README.md) (`ws28p`, `es3c28p`) — Capacitive touch coordinates, contact state, live drawing
+7. [07-ui-widgets](projects/07-ui-widgets/README.md) (`ws28p`, `es3c28p`) — `rb_screen_t`, `rb_switch_t`, `rb_slider_t`, `rb_button_t` callbacks
+8. [08-dashboard](projects/08-dashboard/README.md) (`ws28p`, `es3c28p`) — `rb_gauge_t` bands + `rb_chart_t` history driven by `rb_slider_t`
+
+### Level 3 — Sensors & Real-Time Programming
+9. [09-imu-monitor](projects/09-imu-monitor/README.md) (`ws28p`) — 50 Hz 6-axis SI IMU acquisition & 3-axis live chart
+10. [10-spirit-level](projects/10-spirit-level/README.md) (`ws28p`) — Gravity-based tilt bubble & dynamic-acceleration limitations
+11. [11-microphone-monitor](projects/11-microphone-monitor/README.md) (`es3c28p`) — 16 kHz PCM, Peak, RMS, dBFS VU meter & waveform
+12. [12-freertos-multitasking](projects/12-freertos-multitasking/README.md) (`ws28p`, `es3c28p`) — Bounded queues & strict single-owner sensor/UI/audio tasks
+
+### Level 4 — Edge AI Development
+13. [13-motion-ai-inference](projects/13-motion-ai-inference/README.md) (`ws28p`) — 50 Hz IMU ring -> TFLite Micro + ESP-NN classification
+14. [14-motion-ai-callbacks](projects/14-motion-ai-callbacks/README.md) (`ws28p`) — Class-ID callbacks (`shake` audio, `rotate` LCD page), `ONE_SHOT` rearm
+15. [15-dynamic-motion-models](projects/15-dynamic-motion-models/README.md) (`ws28p`) — Touch-selectable 2c/3c/5c hot-swap & invalid-model recovery
+16. [16-speech-ai-inference](projects/16-speech-ai-inference/README.md) (`es3c28p`) — Standalone DS-CNN KWS (`rb_speech_init(NULL)`) & full score bars
+17. [17-speech-ai-callbacks](projects/17-speech-ai-callbacks/README.md) (`es3c28p`) — Dynamic keyword callbacks driving LCD, audio chime & RGB LED
+18. [18-ai-smart-controller](projects/18-ai-smart-controller/README.md) (`ws28p`, `es3c28p`) — Capability-aware AI + Arm/Disarm touch state machine
+
+### Level 5 — Connected Firmware
+19. [19-publish-subscribe](projects/19-publish-subscribe/README.md) (`ws28p`, `es3c28p`) — `rb_node_t` COBS+CRC16 telemetry (`0x61`) & host LED command (`0x80`)
+20. [20-ai-event-telemetry](projects/20-ai-event-telemetry/README.md) (`ws28p`, `es3c28p`) — Canonical `'RBAE'` AI event stream (`0x70`) decoded by host subscriber
+
+## Documentation & Status
+
+- [Models & Provenance](models/README.md)
+- [Workshop Tools](tools/README.md)
+- [Acceptance Gates](docs/ACCEPTANCE.md)
+- [Verification Status](docs/STATUS.md)
