@@ -5,6 +5,7 @@
   "idf_version": "6.1.0",
   "source_sha": "47ab442",
   "preserve_nvs_default": true,
+  "rap_motion_ml": false,
   "flash_offsets": {
     "0x0": "bootloader/bootloader.bin",
     "0x8000": "partition_table/partition-table.bin",
@@ -12,7 +13,7 @@
   },
   "files": {
     "bootloader/bootloader.bin": {
-      "sha256": "cb537f176094b8cd7114727d84c0c52abbdc90f54e3050dd8a5c33a52455f634",
+      "sha256": "198d1a845ce5537425f8967eefe89bc317e3cdde3b56656786dd83e4d3c8a36a",
       "bytes": 21120
     },
     "partition_table/partition-table.bin": {
@@ -20,7 +21,7 @@
       "bytes": 3072
     },
     "robotos_board.bin": {
-      "sha256": "81d0db1008f64fcd545ee6ea4c458fd904b5402e0eb8bd6e64806f548665883e",
+      "sha256": "4754a9609383285656ade0b98e411e943b8a16936c2e64a0447188679041e0cd",
       "bytes": 1652448
     },
     "flasher_args.json": {
