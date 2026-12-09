@@ -1,5 +1,7 @@
 # 01 — Hello Display
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Initialize the ROBOTOS BSP, query board capabilities and SDK versions, and render live system status on the LCD.
@@ -7,7 +9,7 @@ Initialize the ROBOTOS BSP, query board capabilities and SDK versions, and rende
 ## 2. Learning Objectives
 
 - Call `bsp_init()` and inspect `bsp_hw_model()` and `bsp_caps()`.
-- Query `rb_fw_version()` and `rb_ai_sdk_version()` / `rb_ai_sdk_abi_version()`.
+- Query `rb_fw_version()` and `rb_sdk_version()` / `RB_SDK_ABI_VERSION`.
 - Allocate a PSRAM RGB565 framebuffer with `bsp_fb_alloc()` and flush text via `rbgfx_flush()`.
 
 ## 3. Supported Boards
@@ -16,7 +18,7 @@ Initialize the ROBOTOS BSP, query board capabilities and SDK versions, and rende
 
 ## 4. Hardware Requirements
 
-- USB-C data cable, WS28P or ES3C28P board (320x240 ST7789 LCD, optional RGB LED).
+- USB-C data cable, WS28P or ES3C28P board (320x240 LCD, optional RGB LED).
 
 ## 5. Architecture Diagram
 

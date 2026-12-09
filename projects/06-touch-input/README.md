@@ -1,5 +1,7 @@
 # 06 — Touch Input
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Read capacitive touch coordinates and contact events to draw live strokes on the LCD.

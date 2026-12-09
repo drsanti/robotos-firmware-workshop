@@ -1,5 +1,7 @@
 # 03 — Switch & Button Input
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Read physical buttons with 30 ms software debouncing, edge counting, and capability-aware touch fallback.

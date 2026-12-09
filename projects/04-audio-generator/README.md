@@ -1,5 +1,7 @@
 # 04 — Audio Signal Generator
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Synthesize a real-time 16 kHz stereo int16 PCM sine wave with touch-selectable frequencies.

@@ -1,5 +1,7 @@
 # 07 — UI Widgets
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Build an interactive widget UI using `rb_screen_t`, `rb_layout_t`, `rb_switch_t`, `rb_slider_t`, and `rb_button_t`.

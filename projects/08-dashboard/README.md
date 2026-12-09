@@ -1,5 +1,7 @@
 # 08 — Dashboard
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Combine `rb_gauge_t`, `rb_chart_t`, and `rb_slider_t` into a live visual instrument dashboard.

@@ -1,5 +1,7 @@
 # 10 — Digital Spirit Level
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Compute conventional pitch/roll tilt angles from gravity and compare static physics vs. dynamic motion.

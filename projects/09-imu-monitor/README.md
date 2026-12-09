@@ -1,5 +1,7 @@
 # 09 — IMU Data Monitor
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Acquire 6-axis IMU readings in SI units (`m/s^2` and `rad/s`) at 50 Hz and plot live acceleration.

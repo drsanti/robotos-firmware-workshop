@@ -1,5 +1,7 @@
 # 05 — Sound & Music
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Use the ROBOTOS sound DSP chain (`rb_sfx_vco_t` + `rb_sfx_adsr_t`) to synthesize melodies and effects.

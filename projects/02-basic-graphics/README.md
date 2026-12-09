@@ -1,5 +1,7 @@
 # 02 — Basic Graphics
 
+**Learning guide:** [Source code walkthrough, engineering principles and knowledge check](SOURCE-CODE.md).
+
 ## 1. Project Overview
 
 Demonstrate RGB565 color encoding and 2D drawing primitives on the PSRAM framebuffer.
