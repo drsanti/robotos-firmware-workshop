@@ -20,7 +20,7 @@
 #include "robotos_ai_proto.h"
 #include "robotos_ai_service.h"
 #include "robotos_sdk.h"
-#include "imu_demo_models.h"
+#include "trained_imu_model.h"
 #include "ui/display.h"
 #include "ui/gfx.h"
 
@@ -64,20 +64,21 @@ void app_main(void) {
     if (use_imu) {
         rb_ai_model_package_t fallback = {
             .struct_size = sizeof(fallback), .format_version = 1,
-            .model_id = "telem-imu-3c", .model_version = "1.0.0",
+            .model_id = "imu-gesture-4c", .model_version = "1.0.0",
             .verify_digest = true, .modality = RB_AI_MODALITY_IMU,
             .feature_profile = RB_IMU_FEATURES_ID,
-            .model_bytes = k_imu_model_3c_tflite, .model_size = sizeof(k_imu_model_3c_tflite),
-            .arena_required_bytes = 24u * 1024u,
+            .model_bytes = k_trained_imu_4c_tflite, .model_size = sizeof(k_trained_imu_4c_tflite),
+            .arena_required_bytes = 64u * 1024u,
             .sample_rate_hz = 50, .window_samples = 100, .hop_ms = 200,
-            .smoothing_window = 1, .default_threshold = 0.55f, .class_count = 3,
+            .smoothing_window = 1, .default_threshold = 0.55f, .class_count = 4,
             .classes = {
                 { .tensor_index = 0, .class_id = "idle",   .name = "idle",   .role = RB_AI_ROLE_BACKGROUND, .policy = RB_AI_POLICY_RESULT_ONLY },
-                { .tensor_index = 1, .class_id = "rotate", .name = "rotate", .role = RB_AI_ROLE_ACTIVITY,   .policy = RB_AI_POLICY_STATE_TRANSITION, .threshold = 0.55f, .cooldown_ms = 400 },
-                { .tensor_index = 2, .class_id = "shake",  .name = "shake",  .role = RB_AI_ROLE_ACTIVITY,   .policy = RB_AI_POLICY_STATE_TRANSITION, .threshold = 0.55f, .cooldown_ms = 400 },
+                { .tensor_index = 1, .class_id = "shake",  .name = "shake",  .role = RB_AI_ROLE_COMMAND,    .policy = RB_AI_POLICY_ONE_SHOT, .threshold = 0.55f, .cooldown_ms = 500 },
+                { .tensor_index = 2, .class_id = "circle", .name = "circle", .role = RB_AI_ROLE_COMMAND,    .policy = RB_AI_POLICY_ONE_SHOT, .threshold = 0.55f, .cooldown_ms = 500 },
+                { .tensor_index = 3, .class_id = "lift",   .name = "lift",   .role = RB_AI_ROLE_COMMAND,    .policy = RB_AI_POLICY_ONE_SHOT, .threshold = 0.55f, .cooldown_ms = 500 },
             },
         };
-        memcpy(fallback.digest_sha256, k_imu_model_3c_sha256, RB_AI_SHA256_BYTES);
+        memcpy(fallback.digest_sha256, k_trained_imu_4c_sha256, RB_AI_SHA256_BYTES);
 
         rb_ai_service_config_t cfg = {
             .struct_size = sizeof(cfg),

@@ -17,18 +17,19 @@
 #include "robotos_ai.h"
 #include "robotos_sdk.h"
 #include "imu_demo_models.h"
+#include "trained_imu_model.h"
 #include "rb_button.h"
 #include "rb_label.h"
 #include "rb_screen.h"
 
-__attribute__((aligned(16))) static uint8_t g_arena[24 * 1024];
+__attribute__((aligned(16))) static uint8_t g_arena[64 * 1024];
 
 static rb_ai_t         *g_ai = NULL;
 static rb_ai_event_t    g_last_ev;
 static volatile int     g_has_ev = 0;
-static volatile int     g_active_idx = 1; /* 0=2c, 1=3c, 2=5c */
+static volatile int     g_active_idx = 0; /* 0=4c(real), 1=2c, 2=3c, 3=5c */
 static rb_label_t       g_info, g_classes_lbl, g_result_lbl;
-static rb_button_t      g_btns[4]; /* 2c, 3c, 5c, BadTest */
+static rb_button_t      g_btns[5]; /* 4c, 2c, 3c, 5c, Bad */
 
 static void build_package(int idx, rb_ai_model_package_t *out) {
     memset(out, 0, sizeof(*out));
@@ -45,6 +46,22 @@ static void build_package(int idx, rb_ai_model_package_t *out) {
     out->default_threshold = 0.60f;
 
     if (idx == 0) {
+        snprintf(out->model_id, sizeof(out->model_id), "imu-gesture-4c");
+        snprintf(out->model_version, sizeof(out->model_version), "1.0.0");
+        out->model_bytes = k_trained_imu_4c_tflite;
+        out->model_size = sizeof(k_trained_imu_4c_tflite);
+        memcpy(out->digest_sha256, k_trained_imu_4c_sha256, RB_AI_SHA256_BYTES);
+        out->default_threshold = 0.55f;
+        out->class_count = 4;
+        out->classes[0] = (rb_ai_class_spec_t){ .tensor_index = 0, .class_id = "idle",   .name = "idle",
+            .role = RB_AI_ROLE_BACKGROUND, .policy = RB_AI_POLICY_RESULT_ONLY, .threshold = 0.50f };
+        out->classes[1] = (rb_ai_class_spec_t){ .tensor_index = 1, .class_id = "shake",  .name = "shake",
+            .role = RB_AI_ROLE_COMMAND, .policy = RB_AI_POLICY_ONE_SHOT, .threshold = 0.55f, .cooldown_ms = 500 };
+        out->classes[2] = (rb_ai_class_spec_t){ .tensor_index = 2, .class_id = "circle", .name = "circle",
+            .role = RB_AI_ROLE_COMMAND, .policy = RB_AI_POLICY_ONE_SHOT, .threshold = 0.55f, .cooldown_ms = 500 };
+        out->classes[3] = (rb_ai_class_spec_t){ .tensor_index = 3, .class_id = "lift",   .name = "lift",
+            .role = RB_AI_ROLE_COMMAND, .policy = RB_AI_POLICY_ONE_SHOT, .threshold = 0.55f, .cooldown_ms = 500 };
+    } else if (idx == 1) {
         snprintf(out->model_id, sizeof(out->model_id), "imu-demo-2c");
         snprintf(out->model_version, sizeof(out->model_version), "1.0.0");
         out->model_bytes = k_imu_model_2c_tflite;
@@ -56,7 +73,7 @@ static void build_package(int idx, rb_ai_model_package_t *out) {
             .role = RB_AI_ROLE_ACTIVITY, .policy = RB_AI_POLICY_STATE_TRANSITION, .threshold = 0.60f, .cooldown_ms = 300 };
         out->classes[1] = (rb_ai_class_spec_t){ .tensor_index = 1, .class_id = "shake",  .name = "shake",
             .role = RB_AI_ROLE_ACTIVITY, .policy = RB_AI_POLICY_ONE_SHOT, .threshold = 0.60f, .cooldown_ms = 400 };
-    } else if (idx == 1) {
+    } else if (idx == 2) {
         snprintf(out->model_id, sizeof(out->model_id), "imu-demo-3c");
         snprintf(out->model_version, sizeof(out->model_version), "1.0.0");
         out->model_bytes = k_imu_model_3c_tflite;
@@ -101,13 +118,14 @@ static void swap_to(int idx) {
     esp_err_t rc = rb_ai_load_embedded(g_ai, &pkg);
     if (rc == ESP_OK) {
         g_active_idx = idx;
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             rb_button_set_style(&g_btns[i], (i == idx) ? RB_STYLE_PRIMARY : RB_STYLE_SECONDARY);
             rb_button_redraw(&g_btns[i]);
         }
         rb_label_printf(&g_info, "Model: %s (%u classes)", pkg.model_id, (unsigned)pkg.class_count);
-        if (idx == 0) rb_label_set_text(&g_classes_lbl, "Classes: rotate, shake (no BG!)");
-        else if (idx == 1) rb_label_set_text(&g_classes_lbl, "Classes: idle(BG), rotate, shake");
+        if (idx == 0) rb_label_set_text(&g_classes_lbl, "Classes: idle,shake,circle,lift (Real)");
+        else if (idx == 1) rb_label_set_text(&g_classes_lbl, "Classes: rotate, shake (no BG!)");
+        else if (idx == 2) rb_label_set_text(&g_classes_lbl, "Classes: idle(BG), rotate, shake");
         else rb_label_set_text(&g_classes_lbl, "Classes: idle,rotate,shake,walk,run");
         printf("SWAP_OK model=%s classes=%u\n", pkg.model_id, (unsigned)pkg.class_count);
     }
@@ -117,7 +135,7 @@ static void on_btn(rb_button_t *btn, rb_button_event_t ev, void *user) {
     (void)btn;
     if (ev != RB_BUTTON_EV_CLICK) return;
     int id = (int)(intptr_t)user;
-    if (id < 3) {
+    if (id < 4) {
         swap_to(id);
     } else {
         static const uint8_t bad_bytes[16] = { 0xDE, 0xAD, 0xBE, 0xEF };
@@ -186,12 +204,12 @@ void app_main(void) {
     rb_label_init(&g_result_lbl);
     rb_layout_add(&root, &g_result_lbl.base);
 
-    rb_layout_init(&btn_row, &scr, RB_LAYOUT_COLS, 1, 4, 4);
-    const char *blabels[4] = { "2c", "3c", "5c", "TestBad" };
-    for (int i = 0; i < 4; i++) {
+    rb_layout_init(&btn_row, &scr, RB_LAYOUT_COLS, 1, 5, 4);
+    const char *blabels[5] = { "4c", "2c", "3c", "5c", "Bad" };
+    for (int i = 0; i < 5; i++) {
         rb_button_init(&g_btns[i]);
         rb_button_set_label(&g_btns[i], blabels[i]);
-        rb_button_set_style(&g_btns[i], (i == 3) ? RB_STYLE_DANGER : RB_STYLE_SECONDARY);
+        rb_button_set_style(&g_btns[i], (i == 4) ? RB_STYLE_DANGER : RB_STYLE_SECONDARY);
         rb_button_set_on_event(&g_btns[i], on_btn, (void *)(intptr_t)i);
         rb_layout_add(&btn_row, &g_btns[i].base);
     }
@@ -211,7 +229,7 @@ void app_main(void) {
     };
     rb_ai_sub_t *sub = NULL;
     if (rb_ai_create(&cfg, &g_ai) != ESP_OK) return;
-    swap_to(1);
+    swap_to(0);
     if (rb_ai_on_result(g_ai, on_ev, NULL, &sub) != ESP_OK || rb_ai_start(g_ai) != ESP_OK) return;
     xTaskCreate(imu_acq_task, "imu_acq", 8192, NULL, 6, NULL);
 
@@ -219,7 +237,7 @@ void app_main(void) {
     while (1) {
         bsp_touch_sample_t smp = {0};
         if (bsp_touch_read(&smp) == 0) {
-            for (int i = 0; i < 4; i++) (void)rb_button_feed_touch(&g_btns[i], &smp);
+            for (int i = 0; i < 5; i++) (void)rb_button_feed_touch(&g_btns[i], &smp);
         }
         if ((tick % 10u) == 0u && g_has_ev) {
             rb_ai_event_t ev = g_last_ev;
