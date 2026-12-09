@@ -1,7 +1,7 @@
 {
   "sdk_version": "0.4.1-rc1",
   "abi_version": "0x00010000",
-  "source_sha": "18cf81dd096a28d096cc3c252157b1d93b18745a",
+  "source_sha": "6a9e6fb18747878e70133d3048f6eedce78c778c",
   "target": "esp32s3",
   "supported_boards": [
     "es3c28p",
@@ -662,8 +662,8 @@
       "bytes": 59685176
     },
     "lib/librobotos_ai.a": {
-      "sha256": "140a0c1e50351dbbcd149680ad71a7eab2bc869d888d1e3f056442db493891a9",
-      "bytes": 374694
+      "sha256": "bd8672e614304ea914d26657c3524317e35321581c4d12f4c8e5e699a4e02d37",
+      "bytes": 376174
     },
     "lib/librobotos_fw.a": {
       "sha256": "d28a59e75fec4c185175b35884dfbea3868b5b6902f02aadbb4a491df5968df0",
