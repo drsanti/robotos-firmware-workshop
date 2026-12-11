@@ -1,0 +1,8 @@
+CompileFlags:
+    Remove: [-f*, -m*]
+    Add:
+      - -isystem
+      - C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/lib/gcc/xtensa-esp-elf/15.2.0/include
+      - -isystem
+      - C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/picolibc/include
+    CompilationDatabase: build_es3c28p
