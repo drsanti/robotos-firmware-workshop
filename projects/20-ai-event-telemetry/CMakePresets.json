@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "ws28p",
+      "displayName": "WS28P",
+      "description": "WS28P board configuration",
+      "binaryDir": "build_ws28p",
+      "cacheVariables": {
+        "BOARD": "ws28p",
+        "IDF_TARGET": "esp32s3",
+        "SDKCONFIG": "${sourceDir}/build_ws28p/sdkconfig",
+        "SDKCONFIG_DEFAULTS": "${sourceDir}/sdkconfig.defaults"
+      }
+    },
+    {
+      "name": "es3c28p",
+      "displayName": "ES3C28P",
+      "description": "ES3C28P board configuration",
+      "binaryDir": "build_es3c28p",
+      "cacheVariables": {
+        "BOARD": "es3c28p",
+        "IDF_TARGET": "esp32s3",
+        "SDKCONFIG": "${sourceDir}/build_es3c28p/sdkconfig",
+        "SDKCONFIG_DEFAULTS": "${sourceDir}/sdkconfig.defaults"
+      }
+    }
+  ]
+}

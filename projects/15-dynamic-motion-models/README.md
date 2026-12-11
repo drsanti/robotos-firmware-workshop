@@ -22,8 +22,33 @@ Hot-swap 4 embedded INT8 IMU models (`4c` real trained model by default, plus `2
 
 ## 5. Architecture Diagram
 
-```text
-Touch [4c | 2c | 3c | 5c | Bad] -> rb_ai_load_embedded() -> generation++ (or reject & preserve active)
+### Block Diagram
+
+```
+┌──────────────┐   select idx  ┌───────────────┐   hot-swap      ┌──────────────┐
+│  CST3xx      │ ────────────► │  5 UI Buttons │ ──────────────► │ rb_ai_load_  │
+│  Touch       │               │(4c/2c/3c/5c/X)│                 │ embedded()   │
+└──────────────┘               └───────────────┘                 └──────┬───────┘
+                                                                        │ g_arena
+                                                                        ▼
+┌──────────────┐   50 Hz IMU   ┌───────────────┐   inference     ┌──────────────┐
+│  QMI8658     │ ────────────► │ rb_ai_feed_   │ ──────────────► │  ST7789 LCD  │
+│  6-Axis IMU  │               │ imu()         │                 │  (Result)    │
+└──────────────┘               └───────────────┘                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+Touch / UI       app_main       rb_ai_load_embedded      QMI8658 IMU      ST7789 LCD
+    |               |                    |                    |               |
+    |-- tap 3c ---->|                    |                    |               |
+    |               |-- build_package -->|                    |               |
+    |               |-- verify + swap -->|                    |               |
+    |               |<- ESP_OK (or err)--|                    |               |
+    |               |-- every 20 ms: bsp_imu_read() --------->|               |
+    |               |-- rb_ai_feed_imu() |                    |               |
+    |               |-- update model + result labels ------------------------>|
 ```
 
 ## 6. Source Code Walkthrough
@@ -40,9 +65,9 @@ Touch [4c | 2c | 3c | 5c | Bad] -> rb_ai_load_embedded() -> generation++ (or rej
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
 1. Open **VS Code** (`File > Open Folder...`) and select `projects/15-dynamic-motion-models/` (not the repository root).
-2. This project defaults automatically to **`ws28p`**.
+2. Run **ESP-IDF: Select Project Configuration** and choose **`ws28p`**.
 3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
-4. Click **ESP-IDF: Build** (or run `idf.py build`).
+4. Click **ESP-IDF: Build** so the selected board configuration is used.
 5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
 6. Close the Monitor before flashing another project.
 

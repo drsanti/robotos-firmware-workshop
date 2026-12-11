@@ -22,9 +22,33 @@ Demonstrate single-owner hardware tasks communicating through bounded FreeRTOS q
 
 ## 5. Architecture Diagram
 
-```text
-sensor_task --(g_ui_q)--> ui_task (LCD)
-sensor_task --(g_audio_q)--> audio_task (Speaker)
+### Block Diagram
+
+```
+┌──────────────┐   g_ui_q (16) ┌───────────────┐   flush         ┌──────────────┐
+│ sensor_task  │ ────────────► │   ui_task     │ ──────────────► │  ST7789 LCD  │
+│ (IMU / Mic)  │               │ (LCD owner)   │                 │  (Chart)     │
+└──────┬───────┘               └───────────────┘                 └──────────────┘
+       │ g_audio_q (4)
+       ▼
+┌──────────────┐   I2S PCM     ┌───────────────┐
+│  audio_task  │ ────────────► │  Audio DAC    │
+│ (Audio owner)│               │  (660 Hz)     │
+└──────────────┘               └───────────────┘
+```
+
+### Sequence Diagram
+
+```
+sensor_task       g_ui_q          g_audio_q        ui_task        audio_task
+     |              |                 |               |               |
+     |-- read IMU/Mic                 |               |               |
+     |-- send(msg)->|                 |               |               |
+     |              |-- receive() ------------------->|               |
+     |              |                 |               |-- draw chart  |
+     |-- if alert ->|-- send(ping) -->|               |               |
+     |              |                 |-- receive() ----------------->|
+     |              |                 |               |               |-- beep
 ```
 
 ## 6. Source Code Walkthrough
@@ -38,9 +62,9 @@ sensor_task --(g_audio_q)--> audio_task (Speaker)
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
 1. Open **VS Code** (`File > Open Folder...`) and select `projects/12-freertos-multitasking/` (not the repository root).
-2. Select **`ws28p`** or **`es3c28p`** using the **ESP-IDF: Select Project Configuration** command in VS Code.
+2. Run **ESP-IDF: Select Project Configuration** and choose **`ws28p`** or **`es3c28p`**.
 3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
-4. Click **ESP-IDF: Build** (or run `idf.py build`).
+4. Click **ESP-IDF: Build** so the selected board configuration is used.
 5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
 6. Close the Monitor before flashing another project.
 

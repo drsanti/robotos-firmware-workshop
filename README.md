@@ -63,7 +63,38 @@ Each project has a `SOURCE-CODE.md` companion with architecture, code walkthroug
 
 ## Documentation & Status
 
+- [Board Configuration & Troubleshooting](docs/BOARD-CONFIGURATION.md)
 - [Models & Provenance](models/README.md)
 - [Workshop Tools](tools/README.md)
 - [Acceptance Gates](docs/ACCEPTANCE.md)
 - [Verification Status](docs/STATUS.md)
+
+## Command-Line Build, Flash & Monitor (Windows & macOS)
+
+If you prefer the terminal instead of the VS Code ESP-IDF extension UI, always pass `--preset <board>` (`ws28p` or `es3c28p`) so `BOARD`, `IDF_TARGET=esp32s3`, `build_<board>`, and `sdkconfig.<board>` from `CMakePresets.json` are applied automatically. Do **not** run a bare `idf.py build`.
+
+### Windows (PowerShell)
+
+```powershell
+# Activate ESP-IDF v6.1 environment (adjust path to your installation)
+. "D:\dev\esp\v6.1\esp-idf\export.ps1"
+
+cd projects\01-hello-display
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+
+### macOS (zsh / bash)
+
+```bash
+# Activate ESP-IDF v6.1 environment (adjust path to your installation)
+source "$HOME/esp/v6.1/esp-idf/export.sh"
+
+cd projects/01-hello-display
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
+
+- **ES3C28P or mic/speech-only projects (`11`, `16`, `17`)**: replace `ws28p` with `es3c28p`.
+- **Clean rebuild / switched ESP-IDF path**: if CMake reports a `CMakeCache.txt` source-directory mismatch, delete the project's `build_<board>` folder (e.g. `build_ws28p`) and run `idf.py --preset <board> build` again.
+- **Exit monitor**: press `Ctrl+]` before flashing another project.

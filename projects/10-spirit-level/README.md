@@ -22,8 +22,33 @@ Compute conventional pitch/roll tilt angles from gravity and compare static phys
 
 ## 5. Architecture Diagram
 
-```text
-bsp_imu_read() -> atan2f(pitch, roll) + filtered ax/ay -> large bubble infographic + Acc/Gyro readouts
+### Block Diagram
+
+```
+┌──────────────┐   acc, gyro   ┌───────────────┐   bx, by, deg   ┌──────────────┐
+│  QMI8658     │ ────────────► │  LPF & atan2  │ ──────────────► │   PSRAM FB   │
+│  6-Axis IMU  │               │ (Pitch/Roll)  │                 │  (Bullseye)  │
+└──────────────┘               └───────────────┘                 └──────┬───────┘
+                                                                        │ flush
+                                                                        ▼
+                                                                 ┌──────────────┐
+                                                                 │  ST7789 LCD  │
+                                                                 │  (40 Hz)     │
+                                                                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+app_main         QMI8658 IMU        LPF / atan2       PSRAM FB       ST7789 LCD
+   |                  |                  |                |              |
+   |-- bsp_imu_read ->|                  |                |              |
+   |<- acc, gyro -----|                  |                |              |
+   |-- filter + tilt ------------------->|                |              |
+   |<- bx, by, pitch, roll --------------|                |              |
+   |-- draw bullseye + bubble --------------------------->|              |
+   |-- rbgfx_flush() --------------------------------------------------->|
+   |-- vTaskDelay(25 ms)                 |                |              |
 ```
 
 ## 6. Source Code Walkthrough

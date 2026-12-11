@@ -22,8 +22,33 @@ Combine capability-aware Edge AI (Motion on WS28P, Speech on ES3C28P) with an Ar
 
 ## 5. Architecture Diagram
 
-```text
-bsp_caps() -> IMU (ws28p) or Speech (es3c28p) -> Arm/Disarm FSM -> LCD + LED
+### Block Diagram
+
+```
+┌──────────────┐   IMU / Mic   ┌───────────────┐   if armed      ┌──────────────┐
+│ rb_ai_service│ ────────────► │ action_router │ ──────────────► │ on_ctrl_     │
+│ (Cap-Aware)  │               │ (class ->act) │                 │ action()     │
+└──────┬───────┘               └───────────────┘                 └──────┬───────┘
+       ▲                                                                │ RGB + UI
+       │ start / stop                                                   ▼
+┌──────┴───────┐                                                 ┌──────────────┐
+│ CST3xx Touch │                                                 │  RGB LED &   │
+│ (Arm/Disarm) │                                                 │  ST7789 LCD  │
+└──────────────┘                                                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+Touch / UI     rb_ai_service     action_router     on_ctrl_action     LCD & LED
+    |                |                 |                  |               |
+    |-- tap Disarm ->|                 |                  |               |
+    |-- stop() ----->|                 |                  |               |
+    |-- tap Arm ---->|                 |                  |               |
+    |-- start() ---->|                 |                  |               |
+    |                |-- AI event ---->|                  |               |
+    |                |                 |-- binding ------>|               |
+    |                |                 |                  |-- LED + LCD ->|
 ```
 
 ## 6. Source Code Walkthrough

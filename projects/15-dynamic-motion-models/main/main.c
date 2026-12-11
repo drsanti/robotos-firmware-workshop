@@ -192,41 +192,51 @@ void app_main(void) {
     rb_display_t disp;
     if (rb_display_open(&disp) != 0) { printf("DISPLAY_OPEN_FAIL\n"); return; }
 
-    rb_screen_t scr;
-    rb_layout_t root, btn_row;
-    rb_label_t  title;
+    rbgfx_fill(&disp.gfx, RBGFX_BLACK);
+    rbgfx_text(&disp.gfx, 10, 4, "15 Dynamic AI", RBGFX_GRAY, RBGFX_BLACK);
+    rbgfx_text(&disp.gfx, 238, 4, "HOT-SWAP", RBGFX_RGB(120, 130, 145), RBGFX_BLACK);
+    rbgfx_hline(&disp.gfx, 10, 22, 300, RBGFX_RGB(34, 42, 56));
 
-    rb_screen_init(&scr, &disp);
-    rb_layout_init(&root, &scr, RB_LAYOUT_ROWS, 5, 1, 6);
-    rb_screen_set_root(&scr, &root.base);
-
-    rb_label_init(&title);
-    rb_label_set_scale(&title, 2);
-    rb_label_set_style(&title, RB_STYLE_PRIMARY);
-    rb_label_set_text(&title, "15 Dynamic Models");
-    rb_layout_add(&root, &title.base);
+    uint16_t card_bg = RBGFX_RGB(16, 22, 32);
+    rbgfx_fill_round_rect(&disp.gfx, 10, 26, 300, 68, 6, card_bg);
+    rbgfx_fill_rect(&disp.gfx, 14, 26, 292, 3, RBGFX_CYAN);
 
     rb_label_init(&g_info);
-    rb_layout_add(&root, &g_info.base);
+    g_info.base.disp = &disp;
+    g_info.base.visible = 1;
+    g_info.base.background = card_bg;
+    g_info.base.rect = (rb_rect_t){ 16, 34, 288, 24 };
+    (void)rb_label_apply_geometry(&g_info);
+    rb_label_set_color(&g_info, RB_LABEL_CYAN, card_bg);
 
     rb_label_init(&g_classes_lbl);
-    rb_layout_add(&root, &g_classes_lbl.base);
+    g_classes_lbl.base.disp = &disp;
+    g_classes_lbl.base.visible = 1;
+    g_classes_lbl.base.background = card_bg;
+    g_classes_lbl.base.rect = (rb_rect_t){ 16, 62, 288, 24 };
+    (void)rb_label_apply_geometry(&g_classes_lbl);
+    rb_label_set_color(&g_classes_lbl, RB_LABEL_WHITE, card_bg);
 
     rb_label_init(&g_result_lbl);
-    rb_layout_add(&root, &g_result_lbl.base);
+    g_result_lbl.base.disp = &disp;
+    g_result_lbl.base.visible = 1;
+    g_result_lbl.base.rect = (rb_rect_t){ 10, 100, 300, 48 };
+    rb_label_set_align(&g_result_lbl, RB_LABEL_ALIGN_CENTER);
+    (void)rb_label_apply_geometry(&g_result_lbl);
 
-    rb_layout_init(&btn_row, &scr, RB_LAYOUT_COLS, 1, 5, 4);
     const char *blabels[5] = { "4c", "2c", "3c", "5c", "Bad" };
     for (int i = 0; i < 5; i++) {
         rb_button_init(&g_btns[i]);
+        g_btns[i].base.disp = &disp;
+        g_btns[i].base.visible = 1;
+        g_btns[i].base.rect = (rb_rect_t){ (int16_t)(10 + i * 61), 158, 56, 70 };
+        rb_button_set_full_cell(&g_btns[i], 1);
         rb_button_set_label(&g_btns[i], blabels[i]);
         rb_button_set_style(&g_btns[i], (i == 4) ? RB_STYLE_DANGER : RB_STYLE_SECONDARY);
         rb_button_set_on_event(&g_btns[i], on_btn, (void *)(intptr_t)i);
-        rb_layout_add(&btn_row, &g_btns[i].base);
+        (void)rb_button_apply_geometry(&g_btns[i]);
+        rb_button_redraw(&g_btns[i]);
     }
-    rb_layout_add(&root, &btn_row.base);
-
-    rb_screen_reflow(&scr);
 
     if (!(bsp_caps() & BOARD_CAP_IMU)) {
         rb_label_printf(&g_info, "No IMU on %s (flash to ws28p)", bsp_hw_model());

@@ -22,8 +22,33 @@ Run a real ROBOTOS middleware node with typed telemetry publication and host com
 
 ## 5. Architecture Diagram
 
-```text
-MCU (rb_node_t: pub 0x61 + sub 0x80) <=== COBS+CRC16 ===> Host (tools/host_event_monitor.py)
+### Block Diagram
+
+```
+┌──────────────┐   topic 0x61  ┌───────────────┐   COBS+CRC16    ┌──────────────┐
+│  rb_pub_t    │ ────────────► │   rb_node_t   │ ──────────────► │  Host Tool   │
+│ (Telemetry)  │               │ (rb_spin_once)│                 │ (Python/USB) │
+└──────────────┘               └───────┬───────┘                 └──────┬───────┘
+                                       ▲                                │
+                                       │ 0x80 CMD                       │ 0x80 CMD
+                                       │                                ▼
+┌──────────────┐   on_host_cmd ┌───────┴───────┐                 ┌──────────────┐
+│ LCD & RGB LED│ ◄──────────── │   rb_sub_t    │ ◄────────────── │  USB-JTAG    │
+└──────────────┘               │  (LED Cmd)    │                 │  RX Frame    │
+                               └───────────────┘                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+app_main         rb_node_t        Host Tool       LCD & RGB LED
+   |                 |                |                 |
+   |-- 1s: publish ->|-- 0x61 COBS -->|                 |
+   |-- rb_log() ---->|-- log frame -->|                 |
+   |                 |<- 0x80 LED ON -|                 |
+   |-- spin_once() ->|                |                 |
+   |<- on_host_cmd --|                |                 |
+   |-- bsp_led_rgb() + draw RX card ------------------->|
 ```
 
 ## 6. Source Code Walkthrough
@@ -38,9 +63,9 @@ MCU (rb_node_t: pub 0x61 + sub 0x80) <=== COBS+CRC16 ===> Host (tools/host_event
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
 1. Open **VS Code** (`File > Open Folder...`) and select `projects/19-publish-subscribe/` (not the repository root).
-2. Select **`ws28p`** or **`es3c28p`** using the **ESP-IDF: Select Project Configuration** command in VS Code.
+2. Run **ESP-IDF: Select Project Configuration** and choose **`ws28p`** or **`es3c28p`**.
 3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
-4. Click **ESP-IDF: Build** (or run `idf.py build`).
+4. Click **ESP-IDF: Build** so the selected board configuration is used.
 5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
 6. Close the Monitor before flashing another project.
 

@@ -22,8 +22,32 @@ Connect recognized speech keywords to real LCD, audio chime, and RGB LED actions
 
 ## 5. Architecture Diagram
 
-```text
-KWS -> rb_ai_on_class_id() -> on_keyword_cb() -> bsp_led_rgb() + LCD swatch + audio chime
+### Block Diagram
+
+```
+┌──────────────┐   class_id    ┌───────────────┐   g_beep_req    ┌──────────────┐
+│ rb_ai_service│ ────────────► │ on_keyword_cb │ ──────────────► │  audio_task  │
+│ (KWS Engine) │               │(red/grn/blu)  │                 │ (880 Hz DAC) │
+└──────────────┘               └───────┬───────┘                 └──────────────┘
+                                       │ rgb + banner
+                                       ▼
+                               ┌───────────────┐
+                               │  RGB LED &    │
+                               │  ST7789 LCD   │
+                               └───────────────┘
+```
+
+### Sequence Diagram
+
+```
+I2S Mic       rb_ai_service     on_keyword_cb     audio_task      LCD & RGB LED
+   |                |                 |               |                 |
+   |-- speech ----->|                 |               |                 |
+   |                |-- "green" ----->|               |                 |
+   |                |                 |-- bsp_led_rgb(0,128,0) -------->|
+   |                |                 |-- g_beep_req >|                 |
+   |                |                 |               |-- play 880 Hz   |
+   |                |                 |-- update banner + hits -------->|
 ```
 
 ## 6. Source Code Walkthrough

@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "es3c28p",
+      "displayName": "ES3C28P",
+      "description": "ES3C28P board configuration",
+      "binaryDir": "build_es3c28p",
+      "cacheVariables": {
+        "BOARD": "es3c28p",
+        "IDF_TARGET": "esp32s3",
+        "SDKCONFIG": "${sourceDir}/sdkconfig.es3c28p"
+      }
+    }
+  ]
+}

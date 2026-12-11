@@ -22,8 +22,31 @@ Run on-device keyword spotting through `rb_ai_service_t` and visualize up to fou
 
 ## 5. Architecture Diagram
 
-```text
-Microphone -> rb_ai_service_t (KWS) -> on_speech_ev() -> LCD and serial diagnostics
+### Block Diagram
+
+```
+┌──────────────┐   16 kHz PCM  ┌───────────────┐   DS-CNN KWS    ┌──────────────┐
+│  I2S Mic     │ ────────────► │ rb_ai_service │ ──────────────► │ on_speech_ev │
+│ (ES3C28P)    │               │ (Audio + KWS) │                 │ (g_last_ev)  │
+└──────────────┘               └───────┬───────┘                 └──────┬───────┘
+                                       │ dBFS / peak                    │ scores
+                                       ▼                                ▼
+                               ┌───────────────┐                 ┌──────────────┐
+                               │  VU Meter     │ ──────────────► │  ST7789 LCD  │
+                               └───────────────┘                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+I2S Mic       rb_ai_service     on_speech_ev      app_main        ST7789 LCD
+   |                |                |               |                |
+   |-- 16 kHz PCM ->|                |               |                |
+   |                |-- DS-CNN KWS   |               |                |
+   |                |-- keyword ev ->|               |                |
+   |                |                |-- g_last_ev ->|                |
+   |                |<- get_audio_level() -----------|                |
+   |                |                |               |-- draw VU+bars>|
 ```
 
 ## 6. Source Code Walkthrough

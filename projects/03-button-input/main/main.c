@@ -84,24 +84,40 @@ void app_main(void) {
         if (has_gfx && dirty) {
             dirty = 0;
             int active = (debounced != 0u) || touch_prev;
+            uint16_t mini_bg = RBGFX_RGB(22, 28, 38);
+            uint16_t muted   = RBGFX_RGB(130, 140, 155);
+            uint16_t hero_bg = active ? RBGFX_RGB(34, 148, 70) : RBGFX_RGB(32, 38, 50);
+
             rbgfx_fill(&gfx, RBGFX_BLACK);
-            rbgfx_fill_round_rect(&gfx, 8, 6, disp->res.width - 16, 38, 6, RBGFX_RGB(28, 56, 94));
-            rbgfx_text_scaled(&gfx, 16, 9, "03 Button Input", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+            rbgfx_text(&gfx, 10, 4, "03 Button Input", RBGFX_GRAY, RBGFX_BLACK);
+            rbgfx_text(&gfx, 208, 4, "30ms DEBOUNCE", muted, RBGFX_BLACK);
+            rbgfx_hline(&gfx, 8, 20, disp->res.width - 16, RBGFX_RGB(34, 42, 56));
 
-            rbgfx_text_fmt(&gfx, 14, 56, RBGFX_CYAN, RBGFX_BLACK,
-                           "Board: %s  HW Btn: %s", bsp_hw_model(), has_btn ? "YES" : "TOUCH");
-            rbgfx_fill_round_rect(&gfx, 14, 82, 292, 46, 8,
-                                  active ? RBGFX_GREEN : RBGFX_RGB(48, 52, 60));
-            rbgfx_text_scaled(&gfx, active ? 104 : 96, 89, active ? "PRESSED" : "RELEASED",
-                              active ? RBGFX_BLACK : RBGFX_WHITE,
-                              active ? RBGFX_GREEN : RBGFX_RGB(48, 52, 60), 2);
+            /* Hero State Card */
+            rbgfx_fill_round_rect(&gfx, 8, 26, disp->res.width - 16, 72, 8, hero_bg);
+            rbgfx_text_scaled(&gfx, active ? 104 : 96, 36, active ? "PRESSED" : "RELEASED",
+                              RBGFX_WHITE, hero_bg, 2);
+            rbgfx_text_fmt(&gfx, 20, 74, active ? RBGFX_WHITE : RBGFX_CYAN, hero_bg,
+                           "Board: %s   Source: %s", bsp_hw_model(), has_btn ? "HW BTN" : "TOUCH");
 
-            rbgfx_text_fmt(&gfx, 14, 144, RBGFX_WHITE, RBGFX_BLACK,
-                           "Press edges  : %lu", (unsigned long)press_count);
-            rbgfx_text_fmt(&gfx, 14, 166, RBGFX_WHITE, RBGFX_BLACK,
-                           "Release edges: %lu", (unsigned long)release_count);
-            rbgfx_text_fmt(&gfx, 14, 196, RBGFX_GRAY, RBGFX_BLACK,
-                           has_btn ? "Press board button or tap screen" : "Tap screen to test input");
+            /* Two Stat Cards */
+            rbgfx_fill_round_rect(&gfx, 8, 106, 148, 86, 6, mini_bg);
+            rbgfx_fill_rect(&gfx, 12, 106, 140, 3, RBGFX_CYAN);
+            rbgfx_text(&gfx, 18, 116, "PRESS EDGES", muted, mini_bg);
+            char pbuf[16];
+            snprintf(pbuf, sizeof(pbuf), "%lu", (unsigned long)press_count);
+            rbgfx_text_scaled(&gfx, 18, 142, pbuf, RBGFX_WHITE, mini_bg, 2);
+
+            rbgfx_fill_round_rect(&gfx, 164, 106, 148, 86, 6, mini_bg);
+            rbgfx_fill_rect(&gfx, 168, 106, 140, 3, RBGFX_YELLOW);
+            rbgfx_text(&gfx, 174, 116, "RELEASE EDGES", muted, mini_bg);
+            char rbuf[16];
+            snprintf(rbuf, sizeof(rbuf), "%lu", (unsigned long)release_count);
+            rbgfx_text_scaled(&gfx, 174, 142, rbuf, RBGFX_WHITE, mini_bg, 2);
+
+            rbgfx_text(&gfx, 12, 208,
+                       has_btn ? "Press board button or tap screen" : "Tap screen to test input",
+                       muted, RBGFX_BLACK);
 
             bsp_display_lock();
             rbgfx_flush(&gfx);

@@ -22,8 +22,33 @@ Read capacitive touch coordinates and contact events to draw live strokes on the
 
 ## 5. Architecture Diagram
 
-```text
-bsp_touch_read() -> state (DOWN/CONTACT/UP) -> rbgfx_line() / rbgfx_fill_circle() -> rbgfx_flush()
+### Block Diagram
+
+```
+┌──────────────┐   x, y, ev    ┌───────────────┐   line/dot      ┌──────────────┐
+│  CST3xx      │ ────────────► │   app_main    │ ──────────────► │   PSRAM FB   │
+│  Touch       │               │  (15 ms loop) │                 │  (RGB565)    │
+└──────────────┘               └───────┬───────┘                 └──────┬───────┘
+                                       │ printf()                       │ flush
+                                       ▼                                ▼
+                               ┌───────────────┐                 ┌──────────────┐
+                               │ Serial Monitor│                 │  ST7789 LCD  │
+                               └───────────────┘                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+CST3xx Touch      app_main         PSRAM FB        ST7789 LCD      Serial
+     |                |                |               |             |
+     |-- touch_read ->|                |               |             |
+     |<- x, y, DOWN --|                |               |             |
+     |                |-- draw dot --->|               |             |
+     |                |-- rbgfx_flush() -------------->|             |
+     |                |-- printf("TOUCH DOWN ...") ----------------->|
+     |<- UP event ----|                |               |             |
+     |                |-- RELEASED --->|               |             |
+     |                |-- rbgfx_flush() -------------->|             |
 ```
 
 ## 6. Source Code Walkthrough
@@ -37,9 +62,9 @@ bsp_touch_read() -> state (DOWN/CONTACT/UP) -> rbgfx_line() / rbgfx_fill_circle(
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
 1. Open **VS Code** (`File > Open Folder...`) and select `projects/06-touch-input/` (not the repository root).
-2. Select **`ws28p`** or **`es3c28p`** using the **ESP-IDF: Select Project Configuration** command in VS Code.
+2. Run **ESP-IDF: Select Project Configuration** and choose **`ws28p`** or **`es3c28p`**.
 3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
-4. Click **ESP-IDF: Build** (or run `idf.py build`).
+4. Click **ESP-IDF: Build** so the selected board configuration is used.
 5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
 6. Close the Monitor before flashing another project.
 

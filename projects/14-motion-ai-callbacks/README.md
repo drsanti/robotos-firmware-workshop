@@ -22,10 +22,32 @@ Bind application actions to stable class IDs using `rb_ai_on_class_id()`, `ONE_S
 
 ## 5. Architecture Diagram
 
-```text
-rb_ai_on_class_id('shake' / 'lift') -> audio_feedback_task (chime)
-rb_ai_on_class_id('circle') -> Hero Card + counter cards
-Touch 'REARM ONE-SHOT' -> rb_ai_rearm()
+### Block Diagram
+
+```
+┌──────────────┐   events      ┌───────────────┐   g_beep_req    ┌──────────────┐
+│ rb_ai_service│ ────────────► │ class_id CBs  │ ──────────────► │ audio_task   │
+│ (ONE_SHOT)   │               │(shake/circle) │                 │ (784 Hz DAC) │
+└──────┬───────┘               └───────┬───────┘                 └──────────────┘
+       ▲                               │ g_page
+       │ rb_ai_rearm()                 ▼
+┌──────┴───────┐               ┌───────────────┐
+│ CST3xx Touch │               │  ST7789 LCD   │
+│ (Rearm Btn)  │               │  (3 Pages)    │
+└──────────────┘               └───────────────┘
+```
+
+### Sequence Diagram
+
+```
+rb_ai_service     on_shake/rotate     audio_task      CST3xx Touch      ST7789 LCD
+      |                  |                |                |                |
+      |-- shake ev ----->|                |                |                |
+      |                  |-- g_beep_req ->|                |                |
+      |                  |-- g_page=0 ------------------------------------->|
+      |                  |                |-- play 784Hz   |                |
+      |                  |                |                |-- tap Rearm -->|
+      |<- rb_ai_rearm() -----------------------------------|                |
 ```
 
 ## 6. Source Code Walkthrough
@@ -40,9 +62,9 @@ Touch 'REARM ONE-SHOT' -> rb_ai_rearm()
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
 1. Open **VS Code** (`File > Open Folder...`) and select `projects/14-motion-ai-callbacks/` (not the repository root).
-2. This project defaults automatically to **`ws28p`**.
+2. Run **ESP-IDF: Select Project Configuration** and choose **`ws28p`**.
 3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
-4. Click **ESP-IDF: Build** (or run `idf.py build`).
+4. Click **ESP-IDF: Build** so the selected board configuration is used.
 5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
 6. Close the Monitor before flashing another project.
 

@@ -22,8 +22,31 @@ Stream canonical protobuf AI classification results (`RSP_MSG_ML_EVENT` on `0x2E
 
 ## 5. Architecture Diagram
 
-```text
-On-device AI (IMU/KWS) -> on_ai_publish() -> rb_ai_proto_encode_envelope() -> rb_publish(0x2E) + rb_log() -> host_event_monitor.py
+### Block Diagram
+
+```
+┌──────────────┐   ev          ┌───────────────┐   0x2E Proto    ┌──────────────┐
+│ rb_ai_service│ ────────────► │ on_ai_publish │ ──────────────► │   rb_node_t  │
+│ (IMU / KWS)  │               │ (Envelope)    │                 │ (COBS+CRC16) │
+└──────────────┘               └───────┬───────┘                 └──────┬───────┘
+                                       │ state                          │ USB-JTAG
+                                       ▼                                ▼
+                               ┌───────────────┐                 ┌──────────────┐
+                               │  ST7789 LCD   │                 │  Host Tool   │
+                               │ (Color Card)  │                 │ (Decoder)    │
+                               └───────────────┘                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+rb_ai_service     on_ai_publish     rb_node_t       Host Tool       ST7789 LCD
+      |                 |               |               |               |
+      |-- AI result --->|               |               |               |
+      |                 |-- encode Envelope             |               |
+      |                 |-- rb_publish >|-- 0x2E frame >|               |
+      |                 |-- rb_log() -->|-- log frame ->|               |
+      |                 |-- update last lbl/score --------------------->|
 ```
 
 ## 6. Source Code Walkthrough

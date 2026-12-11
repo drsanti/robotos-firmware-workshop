@@ -22,8 +22,31 @@ Combine `rb_gauge_t`, `rb_chart_t`, and `rb_slider_t` into a live visual instrum
 
 ## 5. Architecture Diagram
 
-```text
-rb_slider_t -> setpoint -> rb_gauge_t (bands 65/85) + rb_chart_t (180-sample history)
+### Block Diagram
+
+```
+┌──────────────┐   setpoint    ┌───────────────┐   g_setpoint    ┌──────────────┐
+│  CST3xx      │ ────────────► │  rb_slider_t  │ ──────────────► │  rb_gauge_t  │
+│  Touch       │               │  (0..100%)    │                 │  (Load %)    │
+└──────────────┘               └───────┬───────┘                 └──────────────┘
+                                       │ 100 ms sample
+                                       ▼
+                               ┌───────────────┐     flush       ┌──────────────┐
+                               │  rb_chart_t   │ ──────────────► │  ST7789 LCD  │
+                               │ (180 history) │                 │  (320x240)   │
+                               └───────────────┘                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+CST3xx Touch      app_main         rb_slider_t      Gauge / Chart     ST7789 LCD
+     |                |                 |                 |               |
+     |-- drag ------->|                 |                 |               |
+     |                |-- feed_touch -->|                 |               |
+     |                |                 |-- on_change --->|               |
+     |                |-- every 100ms: push_frame() ----->|               |
+     |                |-- rb_display_flush() ---------------------------->|
 ```
 
 ## 6. Source Code Walkthrough
@@ -38,9 +61,9 @@ rb_slider_t -> setpoint -> rb_gauge_t (bands 65/85) + rb_chart_t (180-sample his
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
 1. Open **VS Code** (`File > Open Folder...`) and select `projects/08-dashboard/` (not the repository root).
-2. Select **`ws28p`** or **`es3c28p`** using the **ESP-IDF: Select Project Configuration** command in VS Code.
+2. Run **ESP-IDF: Select Project Configuration** and choose **`ws28p`** or **`es3c28p`**.
 3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
-4. Click **ESP-IDF: Build** (or run `idf.py build`).
+4. Click **ESP-IDF: Build** so the selected board configuration is used.
 5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
 6. Close the Monitor before flashing another project.
 

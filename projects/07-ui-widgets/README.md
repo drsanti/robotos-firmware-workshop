@@ -22,8 +22,31 @@ Build an interactive widget UI using `rb_screen_t`, `rb_layout_t`, `rb_switch_t`
 
 ## 5. Architecture Diagram
 
-```text
-rb_screen_t -> rb_layout_t -> [label, switch, button, slider] <- bsp_touch_read()
+### Block Diagram
+
+```
+┌──────────────┐   touch pts   ┌───────────────┐   callbacks     ┌──────────────┐
+│  CST3xx      │ ────────────► │  rb_screen_t  │ ──────────────► │ sync_outputs │
+│  Touch       │               │ (Sw/Btn/Slid) │                 │ (LCD + LED)  │
+└──────────────┘               └───────┬───────┘                 └──────┬───────┘
+                                       │ flush                          │ RGB
+                                       ▼                                ▼
+                               ┌───────────────┐                 ┌──────────────┐
+                               │  ST7789 LCD   │                 │   RGB LED    │
+                               └───────────────┘                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+CST3xx Touch      app_main         Widget Tree       sync_outputs      LCD / LED
+     |                |                 |                 |               |
+     |-- sample ----->|                 |                 |               |
+     |                |-- feed_touch -->|                 |               |
+     |                |                 |-- on_slider --->|               |
+     |                |                 |                 |-- LED RGB --->|
+     |                |                 |                 |-- label ----->|
+     |                |-- rb_display_flush() ---------------------------->|
 ```
 
 ## 6. Source Code Walkthrough
@@ -38,9 +61,9 @@ rb_screen_t -> rb_layout_t -> [label, switch, button, slider] <- bsp_touch_read(
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
 1. Open **VS Code** (`File > Open Folder...`) and select `projects/07-ui-widgets/` (not the repository root).
-2. Select **`ws28p`** or **`es3c28p`** using the **ESP-IDF: Select Project Configuration** command in VS Code.
+2. Run **ESP-IDF: Select Project Configuration** and choose **`ws28p`** or **`es3c28p`**.
 3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
-4. Click **ESP-IDF: Build** (or run `idf.py build`).
+4. Click **ESP-IDF: Build** so the selected board configuration is used.
 5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
 6. Close the Monitor before flashing another project.
 

@@ -37,48 +37,56 @@ void app_main(void) {
     rb_display_t disp;
     if (rb_display_open(&disp) != 0) return;
 
-    rb_screen_t scr;
-    rb_layout_t root, top_row;
-    rb_label_t  title;
+    rbgfx_fill(&disp.gfx, RBGFX_BLACK);
+    rbgfx_text(&disp.gfx, 10, 4, "08 Dashboard", RBGFX_GRAY, RBGFX_BLACK);
+    rbgfx_text(&disp.gfx, 208, 4, "GAUGE + CHART", RBGFX_RGB(120, 130, 145), RBGFX_BLACK);
+    rbgfx_hline(&disp.gfx, 10, 22, 300, RBGFX_RGB(34, 42, 56));
 
-    rb_screen_init(&scr, &disp);
-    rb_layout_init(&root, &scr, RB_LAYOUT_ROWS, 3, 1, 6);
-    rb_screen_set_root(&scr, &root.base);
+    /* Infographic card frames behind Gauge & Chart */
+    uint16_t card_bg = RBGFX_RGB(16, 22, 32);
+    rbgfx_fill_round_rect(&disp.gfx, 8, 28, 134, 136, 8, card_bg);
+    rbgfx_fill_rect(&disp.gfx, 14, 28, 122, 3, RBGFX_CYAN);
+    rbgfx_fill_round_rect(&disp.gfx, 148, 28, 164, 136, 8, card_bg);
+    rbgfx_fill_rect(&disp.gfx, 154, 28, 152, 3, RBGFX_GREEN);
 
-    rb_label_init(&title);
-    rb_label_set_scale(&title, 2);
-    rb_label_set_style(&title, RB_STYLE_PRIMARY);
-    rb_label_set_text(&title, "08 Dashboard");
-    rb_layout_add(&root, &title.base);
-
-    rb_layout_init(&top_row, &scr, RB_LAYOUT_COLS, 1, 2, 6);
     rb_gauge_init(&g_gauge);
+    g_gauge.base.disp = &disp;
+    g_gauge.base.visible = 1;
+    g_gauge.base.background = card_bg;
+    g_gauge.base.rect = (rb_rect_t){ 12, 34, 126, 126 };
     rb_gauge_set_label(&g_gauge, "Load");
     rb_gauge_set_unit(&g_gauge, "%");
     rb_gauge_set_range(&g_gauge, 0, 100);
     rb_gauge_set_bands(&g_gauge, 65, 85);
     rb_gauge_set_value(&g_gauge, g_setpoint);
-    rb_layout_add(&top_row, &g_gauge.base);
+    (void)rb_gauge_apply_geometry(&g_gauge);
+    rb_gauge_redraw(&g_gauge);
 
     rb_chart_init(&g_chart);
+    g_chart.base.disp = &disp;
+    g_chart.base.visible = 1;
+    g_chart.base.background = card_bg;
+    g_chart.base.rect = (rb_rect_t){ 152, 34, 156, 126 };
     rb_chart_set_mode(&g_chart, RB_CHART_MODE_HISTORY);
     rb_chart_set_history(&g_chart, g_hist, 180);
     rb_chart_set_channels(&g_chart, 1);
     rb_chart_set_channel_label(&g_chart, 0, "load");
     rb_chart_set_range(&g_chart, 0.0f, 100.0f);
-    rb_layout_add(&top_row, &g_chart.base);
-    rb_layout_add(&root, &top_row.base);
+    (void)rb_chart_apply_geometry(&g_chart);
 
     rb_slider_init(&g_slider);
+    g_slider.base.disp = &disp;
+    g_slider.base.visible = 1;
+    g_slider.base.rect = (rb_rect_t){ 10, 170, 300, 62 };
     rb_slider_set_label(&g_slider, "SETPOINT");
     rb_slider_set_range(&g_slider, 0, 100);
     rb_slider_set_value(&g_slider, g_setpoint);
     rb_slider_set_show_value(&g_slider, 1);
     rb_slider_set_show_fill(&g_slider, 1);
     rb_slider_set_on_change(&g_slider, on_slider_change, NULL);
-    rb_layout_add(&root, &g_slider.base);
+    (void)rb_slider_apply_geometry(&g_slider);
+    rb_slider_redraw(&g_slider);
 
-    rb_screen_reflow(&scr);
     rb_display_flush(&disp);
 
     uint32_t tick = 0;

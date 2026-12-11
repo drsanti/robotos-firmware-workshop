@@ -22,8 +22,36 @@ Initialize the ROBOTOS BSP, query board capabilities and SDK versions, and rende
 
 ## 5. Architecture Diagram
 
-```text
-bsp_init() -> bsp_caps() -> bsp_display() + bsp_fb_alloc() -> rbgfx_text_*() -> bsp_display_lock/flush/unlock
+### Block Diagram
+
+```
+┌──────────────┐   caps/ver    ┌───────────────┐   draw RGB565   ┌──────────────┐
+│  NVS & BSP   │ ────────────► │   app_main    │ ──────────────► │  ST7789 LCD  │
+│ (bsp_init()) │               │ (PSRAM FB +   │                 │  (320x240)   │
+└──────┬───────┘               │  1s loop)     │                 └──────────────┘
+       │                       └───────┬───────┘
+       │ BOARD_CAP_LED                 │ printf()
+       ▼                               ▼
+┌──────────────┐               ┌───────────────┐
+│   RGB LED    │               │ Serial Monitor│
+└──────────────┘               └───────────────┘
+```
+
+### Sequence Diagram
+
+```
+app_main       BSP / NVS        PSRAM FB        ST7789 LCD      RGB LED / Serial
+   |               |                |               |                   |
+   |-- bsp_init -->|                |               |                   |
+   |<- caps/ver ---|                |               |                   |
+   |-- alloc FB ------------------->|               |                   |
+   |-- draw banner + info --------->|               |                   |
+   |-- rbgfx_flush() ------------------------------>|                   |
+   |               |                |               |                   |
+   |-- bsp_led_rgb(phase) --------------------------------------------->|
+   |-- update uptime/heap --------->|               |                   |
+   |-- rbgfx_flush() ------------------------------>|                   |
+   |-- printf("HELLO ...") -------------------------------------------->|
 ```
 
 ## 6. Source Code Walkthrough
@@ -39,9 +67,9 @@ bsp_init() -> bsp_caps() -> bsp_display() + bsp_fb_alloc() -> rbgfx_text_*() -> 
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
 1. Open **VS Code** (`File > Open Folder...`) and select `projects/01-hello-display/` (not the repository root).
-2. Select **`ws28p`** or **`es3c28p`** using the **ESP-IDF: Select Project Configuration** command in VS Code.
+2. Run **ESP-IDF: Select Project Configuration** and choose **`ws28p`** or **`es3c28p`**.
 3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
-4. Click **ESP-IDF: Build** (or run `idf.py build`).
+4. Click **ESP-IDF: Build** so the selected board configuration is used.
 5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
 6. Close the Monitor before flashing another project.
 

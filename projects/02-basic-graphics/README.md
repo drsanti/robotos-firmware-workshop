@@ -22,8 +22,32 @@ Demonstrate RGB565 color encoding and 2D drawing primitives on the PSRAM framebu
 
 ## 5. Architecture Diagram
 
-```text
-bsp_fb_alloc() -> rbgfx_fill() -> rbgfx_hline/vline/fill_rect/fill_round_rect/fill_circle/line/fill_arc -> rbgfx_flush()
+### Block Diagram
+
+```
+┌──────────────┐   init LCD    ┌───────────────┐   primitives    ┌──────────────┐
+│  NVS & BSP   │ ────────────► │   app_main    │ ──────────────► │   PSRAM FB   │
+│ (bsp_init()) │               │ (rbgfx_* API) │                 │  (RGB565)    │
+└──────────────┘               └───────────────┘                 └──────┬───────┘
+                                                                        │ flush
+                                                                        ▼
+                                                                 ┌──────────────┐
+                                                                 │  ST7789 LCD  │
+                                                                 │  (320x240)   │
+                                                                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+app_main        PSRAM FB         ST7789 LCD         BSP
+   |                |                |               |
+   |-- bsp_init() ---------------------------------->|
+   |-- alloc FB --->|                |               |
+   |-- fill(bg) --->|                |               |
+   |-- shapes/arc ->|                |               |
+   |-- rbgfx_flush() --------------->|               |
+   |-- printf()     |                |               |
 ```
 
 ## 6. Source Code Walkthrough
@@ -39,9 +63,9 @@ bsp_fb_alloc() -> rbgfx_fill() -> rbgfx_hline/vline/fill_rect/fill_round_rect/fi
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
 1. Open **VS Code** (`File > Open Folder...`) and select `projects/02-basic-graphics/` (not the repository root).
-2. Select **`ws28p`** or **`es3c28p`** using the **ESP-IDF: Select Project Configuration** command in VS Code.
+2. Run **ESP-IDF: Select Project Configuration** and choose **`ws28p`** or **`es3c28p`**.
 3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
-4. Click **ESP-IDF: Build** (or run `idf.py build`).
+4. Click **ESP-IDF: Build** so the selected board configuration is used.
 5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
 6. Close the Monitor before flashing another project.
 

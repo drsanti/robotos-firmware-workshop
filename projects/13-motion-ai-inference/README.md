@@ -22,8 +22,33 @@ Run on-device 50 Hz IMU preprocessing and quantized INT8 TFLite Micro + ESP-NN c
 
 ## 5. Architecture Diagram
 
-```text
-IMU -> rb_ai_service_t (acquisition, windowing, inference) -> on_motion_result() -> LCD score bars
+### Block Diagram
+
+```
+┌──────────────┐   50 Hz IMU   ┌───────────────┐   g_last_ev     ┌──────────────┐
+│ rb_ai_service│ ────────────► │ TFLite Micro  │ ──────────────► │ on_motion_   │
+│ (Ring + Win) │               │ + ESP-NN INT8 │                 │ result()     │
+└──────────────┘               └───────────────┘                 └──────┬───────┘
+                                                                        │ 250 ms
+                                                                        ▼
+                                                                 ┌──────────────┐
+                                                                 │  ST7789 LCD  │
+                                                                 │ (Score Bars) │
+                                                                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+QMI8658 IMU     rb_ai_service     TFLM + ESP-NN     on_motion_result   LCD / Serial
+     |                |                 |                   |               |
+     |-- 50 Hz IMU -->|                 |                   |               |
+     |                |-- 100-sample -->|                   |               |
+     |                |                 |-- invoke INT8     |               |
+     |                |                 |-- ev (scores) --->|               |
+     |                |                 |                   |-- printf() -->|
+     |                |                 |                   |-- g_has_ev=1  |
+     |                |                 |                   |-- 250msflush >|
 ```
 
 ## 6. Source Code Walkthrough

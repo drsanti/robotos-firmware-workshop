@@ -22,8 +22,32 @@ Acquire 6-axis IMU readings in SI units (`m/s^2` and `rad/s`) at 50 Hz and plot 
 
 ## 5. Architecture Diagram
 
-```text
-bsp_imu_read(acc, gyro) @ 50 Hz -> rb_chart_push_frame(3 ch) + numeric SI readouts
+### Block Diagram
+
+```
+┌──────────────┐   50 Hz SI    ┌───────────────┐   acc[3]        ┌──────────────┐
+│  QMI8658     │ ────────────► │   app_main    │ ──────────────► │  rb_chart_t  │
+│  6-Axis IMU  │               │ (20 ms loop)  │                 │ (ax, ay, az) │
+└──────────────┘               └───────┬───────┘                 └──────┬───────┘
+                                       │ every 500 ms                   │ flush
+                                       ▼                                ▼
+                               ┌───────────────┐                 ┌──────────────┐
+                               │ Serial Monitor│                 │  ST7789 LCD  │
+                               └───────────────┘                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+app_main         QMI8658 IMU        rb_chart_t       ST7789 LCD      Serial
+   |                  |                 |                |             |
+   |-- bsp_imu_read ->|                 |                |             |
+   |<- acc[3],gyro[3]-|                 |                |             |
+   |-- push_frame(acc) ---------------->|                |             |
+   |-- every 100 ms: update labels --------------------->|             |
+   |-- rb_display_flush() ------------------------------>|             |
+   |-- every 500 ms: printf("IMU ...") ------------------------------->|
+   |-- vTaskDelay(20 ms)                |                |             |
 ```
 
 ## 6. Source Code Walkthrough
@@ -37,9 +61,9 @@ bsp_imu_read(acc, gyro) @ 50 Hz -> rb_chart_push_frame(3 ch) + numeric SI readou
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
 1. Open **VS Code** (`File > Open Folder...`) and select `projects/09-imu-monitor/` (not the repository root).
-2. This project defaults automatically to **`ws28p`**.
+2. Run **ESP-IDF: Select Project Configuration** and choose **`ws28p`**.
 3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
-4. Click **ESP-IDF: Build** (or run `idf.py build`).
+4. Click **ESP-IDF: Build** so the selected board configuration is used.
 5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
 6. Close the Monitor before flashing another project.
 

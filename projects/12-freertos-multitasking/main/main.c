@@ -116,33 +116,38 @@ static void ui_task(void *arg) {
         return;
     }
 
-    rb_screen_t scr;
-    rb_layout_t root;
-    rb_label_t  title, status;
-    rb_chart_t  chart;
+    rbgfx_fill(&disp.gfx, RBGFX_BLACK);
+    rbgfx_text(&disp.gfx, 10, 4, "12 FreeRTOS", RBGFX_GRAY, RBGFX_BLACK);
+    rbgfx_text(&disp.gfx, 192, 4, "3 TASKS + QUEUE", RBGFX_RGB(120, 130, 145), RBGFX_BLACK);
+    rbgfx_hline(&disp.gfx, 10, 22, 300, RBGFX_RGB(34, 42, 56));
 
-    rb_screen_init(&scr, &disp);
-    rb_layout_init(&root, &scr, RB_LAYOUT_ROWS, 3, 1, 6);
-    rb_screen_set_root(&scr, &root.base);
+    uint16_t card_bg = RBGFX_RGB(16, 22, 32);
+    rbgfx_fill_round_rect(&disp.gfx, 10, 26, 300, 34, 6, card_bg);
+    rbgfx_fill_rect(&disp.gfx, 14, 26, 292, 3, RBGFX_CYAN);
 
-    rb_label_init(&title);
-    rb_label_set_scale(&title, 2);
-    rb_label_set_style(&title, RB_STYLE_PRIMARY);
-    rb_label_set_text(&title, "12 FreeRTOS Tasks");
-    rb_layout_add(&root, &title.base);
+    rb_label_t status;
+    rb_chart_t chart;
 
     rb_label_init(&status);
-    rb_layout_add(&root, &status.base);
+    status.base.disp = &disp;
+    status.base.visible = 1;
+    status.base.background = card_bg;
+    status.base.rect = (rb_rect_t){ 14, 33, 292, 22 };
+    rb_label_set_align(&status, RB_LABEL_ALIGN_CENTER);
+    (void)rb_label_apply_geometry(&status);
+    rb_label_set_color(&status, RB_LABEL_CYAN, card_bg);
 
     rb_chart_init(&chart);
+    chart.base.disp = &disp;
+    chart.base.visible = 1;
+    chart.base.rect = (rb_rect_t){ 10, 66, 300, 166 };
     rb_chart_set_mode(&chart, RB_CHART_MODE_HISTORY);
     rb_chart_set_history(&chart, g_hist, 180);
     rb_chart_set_channels(&chart, 1);
     rb_chart_set_channel_label(&chart, 0, "sig");
     rb_chart_set_range(&chart, 0.0f, 20.0f);
-    rb_layout_add(&root, &chart.base);
+    (void)rb_chart_apply_geometry(&chart);
 
-    rb_screen_reflow(&scr);
     rb_display_flush(&disp);
 
     sensor_sample_t msg = {0};

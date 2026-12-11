@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 if(NOT DEFINED BOARD OR BOARD STREQUAL "")
-    set(BOARD "es3c28p")
+    set(BOARD "ws28p")
 endif()
 if(NOT DEFINED SDK_ROOT)
     get_filename_component(SDK_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../sdk" ABSOLUTE)

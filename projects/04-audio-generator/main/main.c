@@ -93,37 +93,38 @@ void app_main(void) {
         printf("Display open failed\n");
         return;
     }
-    rb_screen_t scr;
-    rb_layout_t root, row_freq;
-    rb_label_t title;
-    rb_screen_init(&scr, &disp);
-    rb_layout_init(&root, &scr, RB_LAYOUT_ROWS, 4, 1, 8);
-    rb_screen_set_root(&scr, &root.base);
 
-    rb_label_init(&title);
-    rb_label_set_scale(&title, 2);
-    rb_label_set_style(&title, RB_STYLE_PRIMARY);
-    rb_label_set_text(&title, "04 Audio Generator");
-    rb_layout_add(&root, &title.base);
+    rbgfx_fill(&disp.gfx, RBGFX_BLACK);
+    rbgfx_text(&disp.gfx, 10, 4, "04 Audio Gen", RBGFX_GRAY, RBGFX_BLACK);
+    rbgfx_text(&disp.gfx, 232, 4, "16 kHz PCM", RBGFX_RGB(120, 130, 145), RBGFX_BLACK);
+    rbgfx_hline(&disp.gfx, 10, 22, 300, RBGFX_RGB(34, 42, 56));
 
     rb_label_init(&g_status_lbl);
+    g_status_lbl.base.disp = &disp;
+    g_status_lbl.base.visible = 1;
+    g_status_lbl.base.rect = (rb_rect_t){ 10, 28, 300, 32 };
     rb_label_set_align(&g_status_lbl, RB_LABEL_ALIGN_CENTER);
-    rb_layout_add(&root, &g_status_lbl.base);
+    (void)rb_label_apply_geometry(&g_status_lbl);
 
-    rb_layout_init(&row_freq, &scr, RB_LAYOUT_COLS, 1, 4, 6);
     for (int i = 0; i < 4; i++) {
         rb_button_init(&g_btns[i]);
+        g_btns[i].base.disp = &disp;
+        g_btns[i].base.visible = 1;
+        g_btns[i].base.rect = (rb_rect_t){ (int16_t)(10 + i * 77), 68, 70, 72 };
+        rb_button_set_full_cell(&g_btns[i], 1);
         rb_button_set_label(&g_btns[i], k_freq_names[i]);
         rb_button_set_on_event(&g_btns[i], on_btn_event, (void *)(intptr_t)i);
-        rb_layout_add(&row_freq, &g_btns[i].base);
+        (void)rb_button_apply_geometry(&g_btns[i]);
     }
-    rb_layout_add(&root, &row_freq.base);
 
     rb_button_init(&g_btns[4]);
+    g_btns[4].base.disp = &disp;
+    g_btns[4].base.visible = 1;
+    g_btns[4].base.rect = (rb_rect_t){ 10, 150, 300, 78 };
+    rb_button_set_full_cell(&g_btns[4], 1);
     rb_button_set_on_event(&g_btns[4], on_btn_event, (void *)(intptr_t)4);
-    rb_layout_add(&root, &g_btns[4].base);
+    (void)rb_button_apply_geometry(&g_btns[4]);
 
-    rb_screen_reflow(&scr);
     refresh_ui_buttons();
     rb_display_flush(&disp);
 

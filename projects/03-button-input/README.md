@@ -22,8 +22,29 @@ Read physical buttons with 30 ms software debouncing, edge counting, and capabil
 
 ## 5. Architecture Diagram
 
-```text
-bsp_buttons() / bsp_touch_read() -> 30 ms debounce -> edge counter -> LCD + LED + serial
+### Block Diagram
+
+```
+┌──────────────┐   raw mask    ┌───────────────┐   edge events   ┌──────────────┐
+│ bsp_buttons()│ ────────────► │   30 ms       │ ──────────────► │  ST7789 LCD  │
+│ (HW Buttons) │               │   Debounce    │                 │  & RGB LED   │
+└──────────────┘               │   & Counter   │                 └──────────────┘
+┌──────────────┐   touch ptr   │               │   printf()      ┌──────────────┐
+│ bsp_touch()  │ ────────────► │               │ ──────────────► │ Serial Log   │
+└──────────────┘               └───────────────┘                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+app_main       HW Buttons / Touch      Debounce Logic      LCD & RGB LED
+   |                   |                     |                   |
+   |-- poll 10 ms ---->|                     |                   |
+   |<- raw / touch ----|                     |                   |
+   |-- feed sample ------------------------->|                   |
+   |                   |                     |-- 30 ms stable? ->|
+   |<- press/release edge -------------------|                   |
+   |-- draw PRESSED/RELEASED + LED ----------------------------->|
 ```
 
 ## 6. Source Code Walkthrough
@@ -38,9 +59,9 @@ bsp_buttons() / bsp_touch_read() -> 30 ms debounce -> edge counter -> LCD + LED 
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
 1. Open **VS Code** (`File > Open Folder...`) and select `projects/03-button-input/` (not the repository root).
-2. Select **`ws28p`** or **`es3c28p`** using the **ESP-IDF: Select Project Configuration** command in VS Code.
+2. Run **ESP-IDF: Select Project Configuration** and choose **`ws28p`** or **`es3c28p`**.
 3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
-4. Click **ESP-IDF: Build** (or run `idf.py build`).
+4. Click **ESP-IDF: Build** so the selected board configuration is used.
 5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
 6. Close the Monitor before flashing another project.
 

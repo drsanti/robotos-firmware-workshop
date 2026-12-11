@@ -22,8 +22,32 @@ Use the ROBOTOS sound DSP chain (`rb_sfx_vco_t` + `rb_sfx_adsr_t`) to synthesize
 
 ## 5. Architecture Diagram
 
-```text
-Touch Button -> g_request -> synth_task -> VCO + ADSR chain -> rb_sfx_pcm16() -> bsp_audio_write()
+### Block Diagram
+
+```
+┌──────────────┐   touch ev    ┌───────────────┐   g_request     ┌──────────────┐
+│  CST3xx      │ ────────────► │  2x2 FX Grid  │ ──────────────► │  synth_task  │
+│  Touch       │               │ (Melody/Chime)│                 │ (VCO -> ADSR)│
+└──────────────┘               └───────┬───────┘                 └──────┬───────┘
+                                       │ flush                          │ PCM16
+                                       ▼                                ▼
+                               ┌───────────────┐                 ┌──────────────┐
+                               │  ST7789 LCD   │                 │  Audio DAC   │
+                               └───────────────┘                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+Touch / UI       synth_task      rb_sfx VCO+ADSR     Audio DAC      ST7789 LCD
+    |                |                   |               |              |
+    |-- tap Laser -->|                   |               |              |
+    |                |-- update status -------------------------------->|
+    |                |-- gate ON ------->|               |              |
+    |                |-- sweep + chain ->|               |              |
+    |                |<- stereo PCM16 ---|               |              |
+    |                |-- audio_write ------------------->|              |
+    |                |-- gate OFF ------>|               |              |
 ```
 
 ## 6. Source Code Walkthrough
@@ -39,9 +63,9 @@ Touch Button -> g_request -> synth_task -> VCO + ADSR chain -> rb_sfx_pcm16() ->
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
 1. Open **VS Code** (`File > Open Folder...`) and select `projects/05-sound-and-music/` (not the repository root).
-2. Select **`ws28p`** or **`es3c28p`** using the **ESP-IDF: Select Project Configuration** command in VS Code.
+2. Run **ESP-IDF: Select Project Configuration** and choose **`ws28p`** or **`es3c28p`**.
 3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
-4. Click **ESP-IDF: Build** (or run `idf.py build`).
+4. Click **ESP-IDF: Build** so the selected board configuration is used.
 5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
 6. Close the Monitor before flashing another project.
 

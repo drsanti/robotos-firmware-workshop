@@ -22,8 +22,31 @@ Capture 16 kHz microphone PCM audio, compute peak/RMS/dBFS, and render a live VU
 
 ## 5. Architecture Diagram
 
-```text
-bsp_audio_init() + bsp_audio_read() @ 16 kHz -> Peak/RMS/dBFS -> waveform + 24-seg VU + metric cards
+### Block Diagram
+
+```
+┌──────────────┐   16 kHz PCM  ┌───────────────┐   peak/RMS/dBFS ┌──────────────┐
+│  I2S Mic     │ ────────────► │   app_main    │ ──────────────► │   PSRAM FB   │
+│ (ES3C28P)    │               │  (DSP stats)  │                 │ (Wave + VU)  │
+└──────────────┘               └───────┬───────┘                 └──────┬───────┘
+                                       │ every 500 ms                   │ flush
+                                       ▼                                ▼
+                               ┌───────────────┐                 ┌──────────────┐
+                               │ Serial Monitor│                 │  ST7789 LCD  │
+                               └───────────────┘                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+app_main          I2S Mic          DSP Stats         PSRAM FB       ST7789 LCD
+   |                 |                 |                |              |
+   |-- audio_read -->|                 |                |              |
+   |<- 256 frames ---|                 |                |              |
+   |-- compute peak/RMS/dBFS --------->|                |              |
+   |<- wave + vu_norm -----------------|                |              |
+   |-- draw scope + 24-seg VU ------------------------->|              |
+   |-- rbgfx_flush() ------------------------------------------------->|
 ```
 
 ## 6. Source Code Walkthrough

@@ -22,8 +22,32 @@ Synthesize a real-time 16 kHz stereo int16 PCM sine wave with touch-selectable f
 
 ## 5. Architecture Diagram
 
-```text
-UI task (touch buttons -> g_freq_idx / g_playing) ---> Audio task (16 kHz sinf PCM -> bsp_audio_write)
+### Block Diagram
+
+```
+┌──────────────┐   touch ev    ┌───────────────┐   g_freq_idx    ┌──────────────┐
+│  CST3xx      │ ────────────► │  UI Buttons   │ ──────────────► │  audio_task  │
+│  Touch       │               │  (220..880Hz) │                 │  (sinf PCM)  │
+└──────────────┘               └───────┬───────┘                 └──────┬───────┘
+                                       │ flush                          │ I2S
+                                       ▼                                ▼
+                               ┌───────────────┐                 ┌──────────────┐
+                               │  ST7789 LCD   │                 │  Audio DAC   │
+                               └───────────────┘                 │  (Speaker)   │
+                                                                 └──────────────┘
+```
+
+### Sequence Diagram
+
+```
+Touch / UI       app_main         audio_task        Audio DAC       ST7789 LCD
+    |                |                |                 |               |
+    |-- tap 440Hz -->|                |                 |               |
+    |                |-- g_freq_idx=1 |                 |               |
+    |                |-- g_playing=1 >|                 |               |
+    |                |-- rb_display_flush() --------------------------->|
+    |                |                |-- sinf() PCM -->|               |
+    |                |                |-- audio_write ->|               |
 ```
 
 ## 6. Source Code Walkthrough
@@ -38,9 +62,9 @@ UI task (touch buttons -> g_freq_idx / g_playing) ---> Audio task (16 kHz sinf P
 ## 8. VS Code Build, Flash, and Monitor Instructions
 
 1. Open **VS Code** (`File > Open Folder...`) and select `projects/04-audio-generator/` (not the repository root).
-2. Select **`ws28p`** or **`es3c28p`** using the **ESP-IDF: Select Project Configuration** command in VS Code.
+2. Run **ESP-IDF: Select Project Configuration** and choose **`ws28p`** or **`es3c28p`**.
 3. Select your serial port in the VS Code ESP-IDF status bar (target: `esp32s3`).
-4. Click **ESP-IDF: Build** (or run `idf.py build`).
+4. Click **ESP-IDF: Build** so the selected board configuration is used.
 5. Click **ESP-IDF: Flash (UART)**, then **ESP-IDF: Monitor**.
 6. Close the Monitor before flashing another project.
 

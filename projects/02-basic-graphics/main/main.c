@@ -41,29 +41,30 @@ void app_main(void) {
         rbgfx_hline(&gfx, 0, y, w, RBGFX_RGB(26, 34, 48));
     }
 
-    /* Header banner */
-    rbgfx_fill_round_rect(&gfx, 8, 6, w - 16, 38, 6, RBGFX_RGB(28, 56, 94));
-    rbgfx_text_scaled(&gfx, 16, 9, "02 Basic Graphics", RBGFX_WHITE, RBGFX_RGB(28, 56, 94), 2);
+    /* Compact header bar */
+    rbgfx_text(&gfx, 10, 4, "02 Basic Graphics", RBGFX_GRAY, bg);
+    rbgfx_text(&gfx, 222, 4, "320x240 565", RBGFX_RGB(120, 130, 145), bg);
+    rbgfx_hline(&gfx, 8, 22, w - 16, RBGFX_RGB(34, 44, 62));
 
     /* Geometric primitives */
-    rbgfx_fill_rect(&gfx, 16, 56, 72, 54, RBGFX_RED);
-    rbgfx_text(&gfx, 24, 114, "Rect", RBGFX_WHITE, bg);
+    rbgfx_fill_rect(&gfx, 16, 38, 72, 60, RBGFX_RED);
+    rbgfx_text(&gfx, 32, 104, "Rect", RBGFX_WHITE, bg);
 
-    rbgfx_fill_round_rect(&gfx, 108, 56, 84, 54, 12, RBGFX_GREEN);
-    rbgfx_text(&gfx, 118, 114, "Round", RBGFX_WHITE, bg);
+    rbgfx_fill_round_rect(&gfx, 114, 38, 86, 60, 12, RBGFX_GREEN);
+    rbgfx_text(&gfx, 136, 104, "Round", RBGFX_WHITE, bg);
 
-    rbgfx_fill_circle(&gfx, 248, 83, 28, RBGFX_CYAN);
-    rbgfx_text(&gfx, 224, 114, "Circle", RBGFX_WHITE, bg);
+    rbgfx_fill_circle(&gfx, 256, 68, 30, RBGFX_CYAN);
+    rbgfx_text(&gfx, 232, 104, "Circle", RBGFX_WHITE, bg);
 
     /* Thick lines */
-    rbgfx_line(&gfx, 18, 152, 120, 210, 4, RBGFX_YELLOW);
-    rbgfx_line(&gfx, 120, 152, 18, 210, 2, RBGFX_MAGENTA);
-    rbgfx_text(&gfx, 36, 218, "Lines", RBGFX_WHITE, bg);
+    rbgfx_line(&gfx, 18, 136, 126, 206, 4, RBGFX_YELLOW);
+    rbgfx_line(&gfx, 126, 136, 18, 206, 2, RBGFX_MAGENTA);
+    rbgfx_text(&gfx, 46, 216, "Lines", RBGFX_WHITE, bg);
 
     /* Annular arc (gauge ring primitive) */
-    rbgfx_fill_arc(&gfx, 232, 186, 38, 24, -135, 270, RBGFX_RGB(48, 56, 72));
-    rbgfx_fill_arc(&gfx, 232, 186, 38, 24, -135, 195, RBGFX_RGB(255, 168, 36));
-    rbgfx_text(&gfx, 216, 218, "Arc", RBGFX_WHITE, bg);
+    rbgfx_fill_arc(&gfx, 234, 174, 42, 26, -135, 270, RBGFX_RGB(48, 56, 72));
+    rbgfx_fill_arc(&gfx, 234, 174, 42, 26, -135, 195, RBGFX_RGB(255, 168, 36));
+    rbgfx_text(&gfx, 220, 218, "Arc", RBGFX_WHITE, bg);
 
     bsp_display_lock();
     rbgfx_flush(&gfx);
