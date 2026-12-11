@@ -1,3 +1,11 @@
 {
-  "idf.currentSetup": "D:\\dev\\esp\\v6.1\\esp-idf"
+  "idf.currentSetup": "D:\\dev\\esp\\v6.1\\esp-idf",
+  "idf.port": "COM5",
+  "clangd.path": "C:\\Espressif\\tools\\esp-clangd\\esp-21.1.3_20260408\\esp-clangd\\bin\\clangd.exe",
+  "clangd.arguments": [
+    "--background-index",
+    "--query-driver=C:/Espressif/tools/**",
+    "--compile-commands-dir=d:\\CODE\\2027\\cronos\\robotos-firmware-workshop\\projects\\00-getting-started\\build_es3c28p"
+  ],
+  "idf.flashType": "UART"
 }
