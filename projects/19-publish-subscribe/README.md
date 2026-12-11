@@ -6,6 +6,12 @@
 
 Run a real ROBOTOS middleware node with typed telemetry publication and host command subscription.
 
+### Core Concepts & Theory
+
+- **USB Serial Transport (`COBS` + Protobuf):** Consistent Overhead Byte Stuffing (`COBS`) frames binary Protobuf packets cleanly over UART/USB-CDC.
+- **Pub/Sub Decoupling:** Firmware publishes typed telemetry (`BoardInfo`, `Imu`, `AudioLevel`, `BatteryStatus`) without knowing whether `robotos ui` or a Next.js app is listening.
+- **Bridge Architecture:** Host `serial-bridge` bridges USB serial frames onto the local ROBOTOS mesh (`:7447`).
+
 ## 2. Learning Objectives
 
 - Initialize `rb_transport_serial_t` and `rb_node_t` with COBS + CRC-16/XMODEM framing.
@@ -70,6 +76,23 @@ app_main         rb_node_t        Host Tool       LCD & RGB LED
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\19-publish-subscribe
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/19-publish-subscribe
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

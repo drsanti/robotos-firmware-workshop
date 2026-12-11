@@ -1,5 +1,11 @@
 {
   "idf.adapterTargetName": "esp32s3",
   "idf.flashType": "UART",
-  "C_Cpp.default.configurationProvider": "espressif.esp-idf-extension"
+  "C_Cpp.default.configurationProvider": "espressif.esp-idf-extension",
+  "clangd.path": "C:\\Espressif\\tools\\esp-clangd\\esp-21.1.3_20260408\\esp-clangd\\bin\\clangd.exe",
+  "clangd.arguments": [
+    "--background-index",
+    "--query-driver=**",
+    "--compile-commands-dir=d:\\CODE\\2027\\cronos\\robotos-firmware-workshop\\projects\\18-ai-smart-controller\\build_ws28p"
+  ]
 }

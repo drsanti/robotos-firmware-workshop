@@ -6,6 +6,12 @@
 
 Use the ROBOTOS sound DSP chain (`rb_sfx_vco_t` + `rb_sfx_adsr_t`) to synthesize melodies and effects.
 
+### Core Concepts & Theory
+
+- **12-Tone Equal Temperament:** Musical notes map to frequencies via $f = 440 \cdot 2^{(n-69)/12}$ Hz, played sequentially with bounded durations and rests.
+- **Non-Blocking Sequencer + Interrupt Stop:** A state-machine sequencer yields between notes and checks button events so a **Double Tap** immediately silences playback.
+- **Duty Cycle & Speaker Protection:** Keeping amplitudes bounded and inserting clean silence frames prevents DC clicks and speaker distortion.
+
 ## 2. Learning Objectives
 
 - Build a pull-model audio pipeline using `rb_sfx_stage_t` and `rb_sfx_chain()`.
@@ -70,6 +76,23 @@ Touch / UI       synth_task      rb_sfx VCO+ADSR     Audio DAC      ST7789 LCD
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\05-sound-and-music
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/05-sound-and-music
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

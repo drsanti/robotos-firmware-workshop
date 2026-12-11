@@ -6,6 +6,12 @@
 
 Hot-swap 4 embedded INT8 IMU models (`4c` real trained model by default, plus `2c` no-background, `3c`, and `5c` demonstration models) via touch UI without editing code.
 
+### Core Concepts & Theory
+
+- **Runtime Model Hot-Swapping:** Loading `.tflite` or model artifacts from flash/SPIFFS at runtime lets one firmware run multiple motion classifiers without reflashing.
+- **Tensor Arena Lifecycle:** Releasing or reusing the TFLite tensor arena safely prevents heap fragmentation across model switches.
+- **Model Metadata Verification:** Checking expected input dimensions and class labels avoids running mismatched sensor pipelines.
+
 ## 2. Learning Objectives
 
 - Boot with the real trained 4-class model (`imu-gesture-4c`: `idle, shake, circle, lift`) and hot-swap between 2 (`rotate, shake`), 3 (`idle, rotate, shake`), and 5 (`idle, rotate, shake, walk, run`) demonstration models dynamically.
@@ -72,6 +78,23 @@ Touch / UI       app_main       rb_ai_load_embedded      QMI8658 IMU      ST7789
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\15-dynamic-motion-models
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/15-dynamic-motion-models
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

@@ -6,6 +6,12 @@
 
 Demonstrate RGB565 color encoding and 2D drawing primitives on the PSRAM framebuffer.
 
+### Core Concepts & Theory
+
+- **RGB565 Color Packing:** Each pixel is packed into 16 bits (5 red, 6 green, 5 blue) to halve SPI transfer bandwidth and RAM usage compared to 24-bit RGB888.
+- **2D Rasterization in Framebuffer:** Lines, rectangles, circles, and text are rasterized into PSRAM first; `rbgfx_flush()` pushes the composed frame atomically to the ST7789 LCD.
+- **Coordinate Bounds:** Clamping primitives inside `[0..319, 0..239]` prevents buffer overruns in PSRAM.
+
 ## 2. Learning Objectives
 
 - Understand 320x240 landscape coordinates (origin top-left).
@@ -70,6 +76,23 @@ app_main        PSRAM FB         ST7789 LCD         BSP
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\02-basic-graphics
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/02-basic-graphics
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

@@ -6,6 +6,12 @@
 
 Run on-device keyword spotting through `rb_ai_service_t` and visualize up to four class score bars plus microphone level.
 
+### Core Concepts & Theory
+
+- **Audio Framing & MFCC/Spectrograms:** Continuous 16 kHz PCM audio is sliced into overlapping windows and transformed into spectral features for Keyword Spotting (KWS).
+- **Voice Activity Detection (VAD):** Gating or pairing KWS with energy/VAD reduces false wakeups in quiet environments.
+- **Real-Time Deadline:** Feature extraction + inference must finish faster than the frame hop interval to avoid audio buffer overruns.
+
 ## 2. Learning Objectives
 
 - Initialize the microphone KWS service without a host connection.
@@ -68,6 +74,23 @@ I2S Mic       rb_ai_service     on_speech_ev      app_main        ST7789 LCD
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\16-speech-ai-inference
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/16-speech-ai-inference
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

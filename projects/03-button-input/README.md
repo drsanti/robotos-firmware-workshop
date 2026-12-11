@@ -6,6 +6,12 @@
 
 Read physical buttons with 30 ms software debouncing, edge counting, and capability-aware touch fallback.
 
+### Core Concepts & Theory
+
+- **Mechanical Contact Bounce:** Physical push-buttons bounce electrically for 5–20 ms on press and release, causing false multiple counts if sampled directly.
+- **Software Debouncing with Monotonic Time:** `bsp_mono_ns()` provides a wrap-safe nanosecond clock; requiring the raw state to remain stable for 30 ms (`30,000,000 ns`) filters bounce without blocking.
+- **Edge vs. Level Detection:** Incrementing counters only on the rising transition (`pressed && !prev`) avoids repeated triggers while a button is held down.
+
 ## 2. Learning Objectives
 
 - Inspect `BOARD_CAP_BTN` before reading `bsp_buttons()`.
@@ -66,6 +72,23 @@ app_main       HW Buttons / Touch      Debounce Logic      LCD & RGB LED
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\03-button-input
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/03-button-input
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

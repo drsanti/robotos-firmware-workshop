@@ -6,6 +6,12 @@
 
 Acquire 6-axis IMU readings in SI units (`m/s^2` and `rad/s`) at 50 Hz and plot live acceleration.
 
+### Core Concepts & Theory
+
+- **6-Axis MEMS IMU (`QMI8658`):** Measures 3-axis linear acceleration ($m/s^2$, showing $\approx 9.81\text{ m/s}^2$ gravity when stationary) and 3-axis angular velocity ($rad/s$) over I2C.
+- **Sampling vs. Display Throttling:** Sampling at 50 Hz (`20 ms`) captures motion accurately while updating LCD text at 10 Hz (`100 ms`) keeps numbers readable and saves SPI bandwidth.
+- **Accurate Text Bounding:** Aligning fixed-width numeric fields (`%+5.2f`) prevents jitter and overlapping text on the 320×240 screen.
+
 ## 2. Learning Objectives
 
 - Verify `BOARD_CAP_IMU` before accessing IMU APIs.
@@ -68,6 +74,23 @@ app_main         QMI8658 IMU        rb_chart_t       ST7789 LCD      Serial
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\09-imu-monitor
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/09-imu-monitor
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

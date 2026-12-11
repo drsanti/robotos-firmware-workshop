@@ -6,6 +6,12 @@
 
 Build an interactive widget UI using `rb_screen_t`, `rb_layout_t`, `rb_switch_t`, `rb_slider_t`, and `rb_button_t`.
 
+### Core Concepts & Theory
+
+- **Retained-Mode Widget Layout:** Grouping bars, gauges, and labels with explicit bounding boxes prevents overlapping text and ensures predictable redraws.
+- **Dirty-Region Efficiency:** Updating only changed widget values inside the PSRAM framebuffer keeps frame times low and UI animations smooth.
+- **Readable Typography:** Computing label widths and margins before drawing guarantees text never overflows widget borders.
+
 ## 2. Learning Objectives
 
 - Construct a static-allocated UI tree without heap widget fragmentation.
@@ -68,6 +74,23 @@ CST3xx Touch      app_main         Widget Tree       sync_outputs      LCD / LED
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\07-ui-widgets
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/07-ui-widgets
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

@@ -6,6 +6,12 @@
 
 Bind application actions to stable class IDs using `rb_ai_on_class_id()`, `ONE_SHOT` rearm, and state transitions.
 
+### Core Concepts & Theory
+
+- **Event-Driven Inference Decoupling:** Registering an AI callback separates the inference engine from application reactions (LED, LCD, buzzer).
+- **Cooldown & Hysteresis:** Requiring minimum confidence and a cooldown window prevents repeated callback firing during a single sustained gesture.
+- **Non-Blocking Callback Rule:** Callbacks should update state or post to a queue quickly rather than blocking the inference task.
+
 ## 2. Learning Objectives
 
 - Register class-filtered callbacks by `class_id` (independent of tensor index).
@@ -69,6 +75,23 @@ rb_ai_service     on_shake/rotate     audio_task      CST3xx Touch      ST7789 L
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\14-motion-ai-callbacks
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/14-motion-ai-callbacks
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

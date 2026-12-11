@@ -6,6 +6,12 @@
 
 Synthesize a real-time 16 kHz stereo int16 PCM sine wave with touch-selectable frequencies.
 
+### Core Concepts & Theory
+
+- **Direct Digital Synthesis (DDS):** Audio waveforms (sine, square, triangle) are generated digitally by stepping a phase accumulator at the I2S sample rate (e.g., 16 kHz) and outputting scaled PCM samples.
+- **I2S DMA Streaming:** Hardware I2S transfers PCM buffers to the audio codec/amplifier via DMA so the CPU does not bit-bang samples.
+- **Board Capability Guard:** Only `es3c28p` includes the speaker/codec (`BOARD_CAP_AUDIO`/`SPEAKER`); `ws28p` degrades gracefully with a status notice.
+
 ## 2. Learning Objectives
 
 - Initialize the audio codec via `bsp_audio_init()` and `bsp_audio_volume()`.
@@ -69,6 +75,23 @@ Touch / UI       app_main         audio_task        Audio DAC       ST7789 LCD
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\04-audio-generator
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/04-audio-generator
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

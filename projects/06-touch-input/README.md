@@ -6,6 +6,12 @@
 
 Read capacitive touch coordinates and contact events to draw live strokes on the LCD.
 
+### Core Concepts & Theory
+
+- **Capacitive / Resistive Touch Polling:** Touch coordinates are read over I2C and mapped to LCD pixel coordinates (`0..319`, `0..239`).
+- **Touch State Machine:** Tracking `DOWN`, `MOVE`, and `UP` transitions enables hit-testing buttons, sliders, and freehand drawing.
+- **Coordinate Orientation Alignment:** Touch controller axes must match the LCD rotation configured in `bsp_init()`.
+
 ## 2. Learning Objectives
 
 - Poll `bsp_touch_read(&smp)` for contact count, `(x, y)` coordinates, and event state.
@@ -69,6 +75,23 @@ CST3xx Touch      app_main         PSRAM FB        ST7789 LCD      Serial
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\06-touch-input
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/06-touch-input
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

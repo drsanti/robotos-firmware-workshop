@@ -6,6 +6,12 @@
 
 Capture 16 kHz microphone PCM audio, compute peak/RMS/dBFS, and render a live VU meter and waveform.
 
+### Core Concepts & Theory
+
+- **I2S Microphone Capture (`es3c28p`):** Captures 16-bit PCM audio frames continuously via I2S DMA.
+- **DC Offset Removal & RMS Energy:** Subtracting the frame mean removes microphone bias before computing $\text{RMS} = \sqrt{\frac{1}{N}\sum x_i^2}$ and dBFS.
+- **Peak Hold with Decay:** Displaying an instantaneous bar plus a slowly decaying peak marker makes transient claps and speech easy to read.
+
 ## 2. Learning Objectives
 
 - Check `BOARD_CAP_MIC` and enable codec ADC via `bsp_mic_enable(1)`.
@@ -68,6 +74,23 @@ app_main          I2S Mic          DSP Stats         PSRAM FB       ST7789 LCD
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\11-microphone-monitor
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/11-microphone-monitor
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

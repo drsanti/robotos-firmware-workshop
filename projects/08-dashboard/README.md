@@ -6,6 +6,12 @@
 
 Combine `rb_gauge_t`, `rb_chart_t`, and `rb_slider_t` into a live visual instrument dashboard.
 
+### Core Concepts & Theory
+
+- **Multi-Peripheral Aggregation:** Combines capabilities, live telemetry, and status cards into a single cohesive screen.
+- **Capability-Aware Panels:** Dynamically renders IMU panels on `ws28p` or audio/mic panels on `es3c28p` based on `bsp_caps()`.
+- **Paced Refresh Loop:** Decoupling sensor sampling from display flushes prevents SPI LCD writes from starving time-critical tasks.
+
 ## 2. Learning Objectives
 
 - Configure `rb_gauge_t` warning and danger color bands (`65%`, `85%`).
@@ -68,6 +74,23 @@ CST3xx Touch      app_main         rb_slider_t      Gauge / Chart     ST7789 LCD
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\08-dashboard
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/08-dashboard
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

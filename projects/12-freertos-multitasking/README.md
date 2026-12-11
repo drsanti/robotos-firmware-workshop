@@ -6,6 +6,12 @@
 
 Demonstrate single-owner hardware tasks communicating through bounded FreeRTOS queues without blocking.
 
+### Core Concepts & Theory
+
+- **Preemptive Priority Scheduling:** High-priority sensor tasks preempt lower-priority UI/logging tasks deterministically.
+- **Thread-Safe Queues & Mutexes:** Passing structs via `xQueueSend` / `xQueueReceive` eliminates race conditions without global-variable corruption.
+- **Watchdog & Idle Task:** Every task must block (`vTaskDelay`, `vTaskDelayUntil`, or `portMAX_DELAY` queue wait) so the Idle Task can feed the Task Watchdog.
+
 ## 2. Learning Objectives
 
 - Assign strict single ownership: `sensor_task` (sensors), `ui_task` (LCD), `audio_task` (speaker).
@@ -69,6 +75,23 @@ sensor_task       g_ui_q          g_audio_q        ui_task        audio_task
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\12-freertos-multitasking
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/12-freertos-multitasking
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

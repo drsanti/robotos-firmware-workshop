@@ -6,6 +6,12 @@
 
 Stream canonical protobuf AI classification results (`RSP_MSG_ML_EVENT` on `0x2E`) from MCU to a real host subscriber.
 
+### Core Concepts & Theory
+
+- **End-to-End `0x2E MLEV` Protocol:** Packs on-device `ClassificationEvent` (`label`, `confidence`, `model_id`) into compact protobuf telemetry frames.
+- **Host Mesh Integration:** `serial-bridge` decodes `0x2E` frames and publishes them to `robotos ui` and Full-Stack Workshop dashboards (Labs 10–12).
+- **Observability Without Reflashing:** Inspecting live inference events on the host lets you tune thresholds and action rules rapidly.
+
 ## 2. Learning Objectives
 
 - Combine capability-aware on-device AI (`ws28p` IMU or `es3c28p` Speech) with `rb_pub_t`.
@@ -68,6 +74,23 @@ rb_ai_service     on_ai_publish     rb_node_t       Host Tool       ST7789 LCD
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\20-ai-event-telemetry
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/20-ai-event-telemetry
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

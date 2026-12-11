@@ -6,6 +6,12 @@
 
 Combine capability-aware Edge AI (Motion on WS28P, Speech on ES3C28P) with an Arm/Disarm touch state machine.
 
+### Core Concepts & Theory
+
+- **Closed-Loop Edge AI:** Connects sensor acquisition, on-device AI classification, state machine logic, and physical actuators (LED/LCD/audio) in one RTOS architecture.
+- **Deterministic State Transitions:** Combines AI confidence thresholds with manual button overrides for safe physical actuation.
+- **Task Isolation:** Keeps sensor/AI tasks independent of slower UI rendering.
+
 ## 2. Learning Objectives
 
 - Select AI modality dynamically using `bsp_caps()` (`BOARD_CAP_IMU` vs. `BOARD_CAP_MIC`).
@@ -70,6 +76,23 @@ Touch / UI     rb_ai_service     action_router     on_ctrl_action     LCD & LED
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\18-ai-smart-controller
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/18-ai-smart-controller
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

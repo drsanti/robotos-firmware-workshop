@@ -6,6 +6,12 @@
 
 Run on-device 50 Hz IMU preprocessing and quantized INT8 TFLite Micro + ESP-NN classification.
 
+### Core Concepts & Theory
+
+- **Sliding-Window Feature Buffer:** Edge TinyML models require a fixed time window (e.g., 50–100 IMU samples) normalized to match training scale.
+- **Quantized `int8` Inference:** Running quantized neural networks on ESP32-S3 vector/DSP instructions achieves millisecond inference latency in kilobytes of RAM.
+- **Softmax Confidence:** Outputs probability scores per motion class; thresholding rejects uncertain transitions.
+
 ## 2. Learning Objectives
 
 - Explain the AI service acquisition and windowing pipeline (fallback model: 50 Hz, 100 samples, 200 ms hop).
@@ -70,6 +76,23 @@ QMI8658 IMU     rb_ai_service     TFLM + ESP-NN     on_motion_result   LCD / Ser
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\13-motion-ai-inference
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/13-motion-ai-inference
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

@@ -6,6 +6,12 @@
 
 Connect recognized speech keywords to real LCD, audio chime, and RGB LED actions using stable class IDs.
 
+### Core Concepts & Theory
+
+- **Keyword-to-Callback Dispatch:** Maps recognized speech classes (`yes`, `no`, `stop`, etc.) and confidence scores directly to application callbacks.
+- **Debounce Across Consecutive Windows:** A spoken word spans multiple sliding audio windows; edge-triggering or cooldowns ensure one command fires once.
+- **Latency & Feedback:** Immediate visual/LED confirmation lets users feel responsive hands-free voice control.
+
 ## 2. Learning Objectives
 
 - Subscribe dynamically to all `RB_AI_ROLE_COMMAND` classes via `rb_ai_on_class_id()`.
@@ -68,6 +74,23 @@ I2S Mic       rb_ai_service     on_keyword_cb     audio_task      LCD & RGB LED
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\17-speech-ai-callbacks
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/17-speech-ai-callbacks
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 

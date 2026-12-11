@@ -6,6 +6,12 @@
 
 Compute conventional pitch/roll tilt angles from gravity and compare static physics vs. dynamic motion.
 
+### Core Concepts & Theory
+
+- **Gravity Projection & Tilt Math:** From stationary accelerometer axes, $\text{roll} = \operatorname{atan2}(a_y, a_z)$ and $\text{pitch} = \operatorname{atan2}(-a_x, \sqrt{a_y^2 + a_z^2})$.
+- **Why `atan2`:** Handles all quadrants cleanly and avoids singularities near $\pm 90^\circ$.
+- **Exponential Low-Pass Smoothing:** Filtering raw acceleration reduces micro-vibration jitter so the virtual bubble moves smoothly.
+
 ## 2. Learning Objectives
 
 - Compute pitch and roll using `atan2f()` on accelerometer components.
@@ -69,6 +75,23 @@ app_main         QMI8658 IMU        LPF / atan2       PSRAM FB       ST7789 LCD
 6. Close the Monitor before flashing another project.
 
 > No manual source edits, CMake arguments, or config-file edits are required.
+
+### Command-Line Build, Flash, and Monitor (Windows & macOS/Linux)
+
+**Windows (PowerShell — inside ESP-IDF PowerShell):**
+```powershell
+cd projects\10-spirit-level
+idf.py --preset ws28p build
+idf.py --preset ws28p -p COM17 flash monitor
+```
+*(Replace `ws28p` with `es3c28p` and `COM17` with your actual COM port if using ES3C28P.)*
+
+**macOS / Linux (bash / zsh — after sourcing ESP-IDF `export.sh`):**
+```bash
+cd projects/10-spirit-level
+idf.py --preset ws28p build
+idf.py --preset ws28p -p /dev/cu.usbmodem* flash monitor
+```
 
 ## 9. Expected Hardware Behavior
 
