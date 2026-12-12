@@ -1,7 +1,7 @@
 # Lab Sheet 00 — Getting Started (Live Coding Step-by-Step)
 
 คู่มือนี้ออกแบบสำหรับการสอนสดแบบ **Copy → Paste → Compile → Run → อธิบายทีละบรรทัด** สำหรับผู้เริ่มต้น (Beginner)
-โดยแยกโค้ดวาดหน้าจอทั้งหมดไว้ใน [ui_plain.h](main/ui_plain.h) และ [ui_plain.c](main/ui_plain.c) แล้ว
+โดยแยกโค้ดวาดหน้าจอทั้งหมดไว้ใน [ui_plain.h](main/ui_plain.h) และ [ui_plain.c](main/ui_plain.c) และรวม header พื้นฐานไว้ใน [header.h](main/header.h) แล้ว
 
 ดังนั้นใน `main/main.c` จะมีเฉพาะ **System Init, Sensor, Actuator, Logic, Callback Function และ FreeRTOS** เท่านั้น
 
@@ -36,12 +36,7 @@
 ### โค้ดสำหรับ `main/main.c` (Copy & Paste)
 
 ```c
-#include <stdio.h>
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "nvs_flash.h"
-#include "bsp.h"
-#include "ui_plain.h"
+#include "header.h"
 
 void app_main(void) {
     nvs_flash_init();
@@ -88,12 +83,7 @@ void app_main(void) {
 ### โค้ดสำหรับ `main/main.c` (Copy & Paste)
 
 ```c
-#include <stdio.h>
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "nvs_flash.h"
-#include "bsp.h"
-#include "ui_plain.h"
+#include "header.h"
 
 void app_main(void) {
     nvs_flash_init();
@@ -141,12 +131,7 @@ void app_main(void) {
 ### โค้ดสำหรับ `main/main.c` (Copy & Paste)
 
 ```c
-#include <stdio.h>
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "nvs_flash.h"
-#include "bsp.h"
-#include "ui_plain.h"
+#include "header.h"
 
 void app_main(void) {
     nvs_flash_init();
@@ -221,12 +206,7 @@ while(1) Poll     Debounce Logic     on_switch_event()     LED & LCD
 ### โค้ดสำหรับ `main/main.c` (Copy & Paste)
 
 ```c
-#include <stdio.h>
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "nvs_flash.h"
-#include "bsp.h"
-#include "ui_plain.h"
+#include "header.h"
 
 /* 1. Define callback signature */
 typedef void (*switch_callback_t)(int pressed, uint32_t press_count);
@@ -294,12 +274,7 @@ void app_main(void) {
 ### โค้ดสำหรับ `main/main.c` (Copy & Paste)
 
 ```c
-#include <stdio.h>
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "nvs_flash.h"
-#include "bsp.h"
-#include "ui_plain.h"
+#include "header.h"
 
 void app_main(void) {
     nvs_flash_init();
@@ -360,13 +335,8 @@ void app_main(void) {
 ### โค้ดสำหรับ `main/main.c` (Copy & Paste)
 
 ```c
-#include <stdio.h>
-#include "freertos/FreeRTOS.h"
+#include "header.h"
 #include "freertos/queue.h"
-#include "freertos/task.h"
-#include "nvs_flash.h"
-#include "bsp.h"
-#include "ui_plain.h"
 
 typedef struct {
     float acc[3];
@@ -453,14 +423,9 @@ imu_task         g_imu_q         logic_task       on_shake_alert()     LED & LCD
 ### โค้ดสำหรับ `main/main.c` (Copy & Paste)
 
 ```c
-#include <math.h>
-#include <stdio.h>
-#include "freertos/FreeRTOS.h"
+#include "header.h"
 #include "freertos/queue.h"
-#include "freertos/task.h"
-#include "nvs_flash.h"
-#include "bsp.h"
-#include "ui_plain.h"
+#include <math.h>
 
 typedef struct {
     float acc[3];
